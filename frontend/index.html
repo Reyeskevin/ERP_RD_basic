@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Comercial IA</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Dashboard Comercial IA</h1>
+
+
+      <button onclick="exportarExcel()">
+          📊 Exportar Excel
+      </button>
+
+ <div class="grid">
+
+    <div class="kpis">
+
+        <div class="card">
+            <h3>Productos Registrados</h3>
+            <p id="productosRegistrados">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Inventario Total</h3>
+            <p id="inventarioTotal">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Productos Críticos</h3>
+            <p id="productosCriticos">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Cartera Pendiente</h3>
+            <p id="carteraPendiente">$0</p>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>Ventas del Mes</h2>
+        <p id="ventas-mes">$0</p>
+    </div>
+
+    <div class="card">
+        <h2>Clientes</h2>
+
+        <input
+            id="nombreCliente"
+            placeholder="Nombre">
+
+        <input
+            id="telefonoCliente"
+            placeholder="Teléfono">
+
+        <input
+            id="direccionCliente"
+            placeholder="Dirección">
+
+        <button onclick="crearCliente()">
+            Crear Cliente
+        </button>
+
+        <hr>
+
+        <div id="listaClientes"></div>
+    </div>
+
+    <div class="card">
+        <h2>Productos Más Vendidos</h2>
+        <canvas id="graficoProductos"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Top Clientes</h2>
+        <canvas id="graficoClientes"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Alertas de Inventario</h2>
+        <div id="alertasInventario"></div>
+    </div>
+
+    <div class="card">
+        <h2>Pedidos Recientes</h2>
+        <div id="pedidosRecientes"></div>
+    </div>
+
+    <div class="card">
+        <h2>Facturas Generadas</h2>
+        <div id="listaFacturas"></div>
+    </div>
+    <div class="card">
+    <h2>Actividad IA</h2>
+
+    <div id="timelineIA">
+    </div>
+</div>
+
+</div>
+    </div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="dashboard.js"></script>
+
+<div id="modalAbono" class="modal">
+
+    <div class="modal-content">
+
+        <h2>Registrar Abono</h2>
+
+        <p id="pedidoAbono"></p>
+        <p id="pedidoAbono"></p>
+
+        <p id="clienteAbonoNombre"></p>
+
+        <input
+            id="valorAbono"
+            placeholder="Valor"
+            type="number"
+        >
+
+        <br><br>
+
+        <button onclick="guardarAbono()">
+            Guardar
+        </button>
+
+        <button onclick="cerrarModalAbono()">
+            Cancelar
+        </button>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+<h2>🧠 Inteligencia Comercial</h2>
+
+<div id="inteligenciaIA">
+
+Cargando...
+
+</div>
+
+</div>
+
+<div id="modalEstadoCuenta" class="modal">
+
+    <div class="modal-content">
+
+        <h2>Estado de Cuenta</h2>
+
+        <div id="contenidoEstadoCuenta">
+        </div>
+
+        <br>
+
+        <button
+            onclick="cerrarEstadoCuenta()"
+        >
+            Cerrar
+        </button>
+
+    </div>
+
+</div>
+
+<div class="card">
+    <h2>💰 Top Deudores</h2>
+
+    <div id="topDeudores"></div>
+</div>
+
+<div class="card">
+    <h2>🚨 Alertas Inteligentes</h2>
+
+    <div id="alertasNegocio"></div>
+</div>
+
+<div class="card">
+
+    <h2>Asistente Comercial IA</h2>
+
+    <input
+        id="preguntaAgente"
+        placeholder="Escribe una instrucción..."
+    >
+
+    <button onclick="preguntarAgente()">
+        Enviar
+    </button>
+
+    <hr>
+
+    <div id="respuestaAgente"></div>
+
+</div>
+
+
+</body>
+</html>

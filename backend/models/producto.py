@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Float, Integer, String
 from database.database import Base
 
 class Producto(Base):
@@ -9,3 +9,5 @@ class Producto(Base):
     nombre = Column(String)
     stock = Column(Integer, default=0)
     stock_minimo = Column(Integer, default=0)
+    precio = Column(Float, default=0)
+    

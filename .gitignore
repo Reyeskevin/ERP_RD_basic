@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 backend/inventario.db
 .vscode/
+comercial.db
+facturas/
+remisiones/
+reportes/
