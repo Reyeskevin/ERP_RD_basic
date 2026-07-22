@@ -119,43 +119,16 @@ def inventario_critico(db):
 
     productos = db.query(Producto).all()
 
-    alertas = []
-
-    for producto in productos:
-
-        if producto.stock <= producto.stock_minimo:
-
-            alertas.append({
-                "codigo": producto.codigo,
-                "producto": producto.nombre,
-                "stock": producto.stock,
-                "stock_minimo": producto.stock_minimo
-            })
-
-    if not alertas:
-
-        return {
-            "estado": "OK",
-            "mensaje": "No existen productos con inventario crítico"
+    return [
+        {
+            "codigo": producto.codigo,
+            "producto": producto.nombre,
+            "stock": producto.stock,
+            "stock_minimo": producto.stock_minimo
         }
-    
-    return {
-        "estado": "ALERTA",
-        "productos": alertas
-    }
-
-   
-def resumen_inventario(db):
-
-    productos = db.query(Producto).all()
-
-    return {
-        "productos": len(productos),
-        "unidades_totales": sum(p.stock for p in productos),
-        "productos_criticos": len(
-            [p for p in productos if p.stock <= p.stock_minimo]
-        )
-    }
+        for producto in productos
+        if producto.stock <= producto.stock_minimo
+    ]
 
 
 def ventas_mes(db):
@@ -229,16 +202,6 @@ def top_clientes(db, limit=5):
         for nombre, total in ranking[:limit]
     ]
 
-def inventario_critico(db, umbral=5):
-    productos = db.query(Producto)\
-        .filter(Producto.stock <= umbral)\
-        .all()
-
-    return [
-        {"producto": p.nombre, "stock": p.stock}
-        for p in productos
-    ]
-
 def dashboard_completo(db):
 
     return {
@@ -287,7 +250,7 @@ def resumen_inventario(db):
             func.sum(Producto.stock)
         )
         .scalar()
-    )
+    ) or 0
 
     criticos = (
         db.query(Producto)
@@ -563,30 +526,6 @@ def resumen_ejecutivo(db):
         "ultimos_pedidos": pedidos,
         "top_deudores": deudores
     }
-
-def inteligencia_comercial(db):
-
-    return {
-
-        "ventas": ventas_mes(db),
-
-        "inventario": resumen_inventario(db),
-
-        "cartera": cartera_pendiente(db),
-
-        "top_clientes": top_clientes(db),
-
-        "top_productos": top_productos(db),
-
-        "prediccion": prediccion_inventario(db),
-
-        "alertas": alertas_negocio(db),
-
-        "deudores": top_deudores(db)
-
-    }
-
-
 
 def inteligencia_comercial(db):
 

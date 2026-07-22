@@ -10,15 +10,34 @@ def detectar_intencion(texto):
         return "cotizacion"
 
     if any(p in texto for p in [
-        "pedido",
+        "abono",
+        "abonar",
+        "pago"
+    ]):
+        return "abono"
+
+    if any(p in texto for p in [
         "comprar",
-        "vende"
+        "vende",
+        "vendele",
+        "vender",
+        "venta",
+        "pedido para",
+        "despachar",
+        "agrega",
+        "otro pedido",
+        "nuevo pedido",
+        "crear pedido",
+        "mas camisetas",
+        "mas blusas"
     ]):
         return "pedido"
 
     if any(p in texto for p in [
         "factura",
-        "facturar"
+        "facturar",
+        "remision",
+        "remisión"
     ]):
         return "factura"
 
@@ -28,12 +47,6 @@ def detectar_intencion(texto):
         "existencias"
     ]):
         return "inventario"
-
-    if any(p in texto for p in [
-        "abono",
-        "pago"
-    ]):
-        return "abono"
 
     if any(p in texto for p in [
         "cliente",

@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from database.database import get_db
 
+from config import REPORTES_DIR
 
 from services.reporte_service import (
     ventas_totales,
@@ -44,10 +45,7 @@ def reporte_stock(
 @router.get("/reportes/excel")
 def reporte_excel():
 
-    ruta = (
-        "/home/usuario/Agente-Comercial/"
-        "reportes/reporte_comercial.xlsx"
-    )
+    ruta = str(REPORTES_DIR / "reporte_comercial.xlsx")
 
     generar_reporte_excel(ruta)
 

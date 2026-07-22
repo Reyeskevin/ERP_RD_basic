@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from database.database import engine, Base
 from fastapi.staticfiles import StaticFiles
 
+from config import FACTURAS_DIR, REPORTES_DIR
+
 import models.producto
 import models.cliente
 import models.movimiento
@@ -25,11 +27,9 @@ from routes.analiticas import router as analiticas_router
 from routes.agente import router as agente_router
 from routes.abonos import router as abonos_router
 from routes.cotizaciones import router as cotizacion_router
+from routes.seguimientos import router as seguimiento_router
 
 import models.seguimiento
-
-from fastapi.staticfiles import StaticFiles
-
 
 
 app = FastAPI()
@@ -37,7 +37,6 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -45,18 +44,23 @@ app.add_middleware(
 app.mount(
     "/facturas_pdf",
     StaticFiles(
-        directory="/home/usuario/Agente-Comercial/facturas"
+        directory=str(FACTURAS_DIR)
     ),
     name="facturas_pdf"
 )
 
-
-
-app.include_router(abonos_router)
-app.include_router(cotizacion_router)
+app.mount(
+    "/reportes_excel",
+    StaticFiles(
+        directory=str(REPORTES_DIR)
+    ),
+    name="reportes_excel"
+)
 
 Base.metadata.create_all(bind=engine)
 
+app.include_router(abonos_router)
+app.include_router(cotizacion_router)
 app.include_router(productos_router)
 app.include_router(clientes_router)
 app.include_router(movimientos_router)
@@ -66,42 +70,13 @@ app.include_router(remisiones_router)
 app.include_router(reportes_router)
 app.include_router(facturas_router)
 app.include_router(analiticas_router)
-
-
-
-@app.get("/")
-def inicio():
-    return {
-        "mensaje": "Sistema Comercial IA funcionando"
-    }
-
 app.include_router(agente_router)
+app.include_router(seguimiento_router)
+
 
 @app.get("/")
 def inicio():
     return {
         "mensaje": "Sistema Comercial IA funcionando"
     }
-
-app.mount(
-    "/reportes_excel",
-    StaticFiles(
-        directory="/home/usuario/Agente-Comercial/reportes"
-    ),
-    name="reportes_excel"
-)
-
-from routes.abonos import (
-    router as abonos_router
-)
-app.include_router(
-    abonos_router
-)
-
-
-Base.metadata.create_all(bind=engine)
-
-from routes.seguimientos import router as seguimiento_router
-
-app.include_router(seguimiento_router)
 

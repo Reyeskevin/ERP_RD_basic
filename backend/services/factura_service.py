@@ -2,6 +2,78 @@ from reportlab.pdfgen import canvas
 from reportlab.lib import colors
 from reportlab.lib.utils import ImageReader
 
+from config import LOGO_PATH, FACTURAS_DIR
+from models.pedido import Pedido
+from models.cliente import Cliente
+from models.detalle_pedido import DetallePedido
+from models.producto import Producto
+
+
+def generar_factura_desde_pedido(db, pedido_id):
+
+    pedido = (
+        db.query(Pedido)
+        .filter(Pedido.id == pedido_id)
+        .first()
+    )
+
+    if not pedido:
+        return {
+            "error": "Pedido no encontrado"
+        }
+
+    cliente = (
+        db.query(Cliente)
+        .filter(Cliente.id == pedido.cliente_id)
+        .first()
+    )
+
+    detalles = (
+        db.query(DetallePedido)
+        .filter(DetallePedido.pedido_id == pedido.id)
+        .all()
+    )
+
+    productos = []
+
+    for detalle in detalles:
+
+        producto = (
+            db.query(Producto)
+            .filter(Producto.id == detalle.producto_id)
+            .first()
+        )
+
+        productos.append({
+            "codigo": producto.codigo,
+            "nombre": producto.nombre,
+            "cantidad": detalle.cantidad,
+            "precio": detalle.precio_unitario
+        })
+
+    ruta = str(FACTURAS_DIR / f"FAC-{pedido.id:06d}.pdf")
+
+    subtotal = pedido.total
+    iva = subtotal * 0.19
+    total = subtotal + iva
+
+    generar_factura_profesional(
+        ruta=ruta,
+        numero=f"FAC-{pedido.id:06d}",
+        cliente=cliente.nombre,
+        direccion=cliente.direccion,
+        telefono=cliente.telefono,
+        productos=productos,
+        subtotal=subtotal,
+        iva=iva,
+        total=total
+    )
+
+    return {
+        "mensaje": "Factura generada",
+        "archivo": ruta
+    }
+
 
 def generar_factura_profesional(
     ruta,
@@ -30,9 +102,7 @@ def generar_factura_profesional(
 
     try:
 
-        logo = ImageReader(
-            "/home/usuario/Agente-Comercial/assets/logo_rd_basic.png"
-        )
+        logo = ImageReader(str(LOGO_PATH))
 
         pdf.drawImage(
             logo,

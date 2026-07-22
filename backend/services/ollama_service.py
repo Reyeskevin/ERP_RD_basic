@@ -1,7 +1,6 @@
 import requests
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-OLLAMA_MODEL = "qwen3:4b"
+from config import OLLAMA_URL, OLLAMA_MODEL
 
 
 def preguntar_ia(prompt):
