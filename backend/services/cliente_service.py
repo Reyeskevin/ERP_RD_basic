@@ -113,6 +113,29 @@ def historial_cliente(db, nombre_cliente):
         "historial": historial
     }
 
+def actualizar_cliente(db, cliente_id, datos):
+
+    cliente = (
+        db.query(Cliente)
+        .filter(Cliente.id == cliente_id)
+        .first()
+    )
+
+    if not cliente:
+        return {
+            "error": "Cliente no encontrado"
+        }
+
+    cliente.nombre = datos.nombre
+    cliente.telefono = datos.telefono
+    cliente.direccion = datos.direccion
+
+    db.commit()
+    db.refresh(cliente)
+
+    return cliente
+
+
 def eliminar_cliente(db, cliente_id):
 
     cliente = (

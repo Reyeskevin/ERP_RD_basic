@@ -17,16 +17,23 @@ h1 {
     gap: 20px;
 }
 
+.section-header {
+    grid-column: 1 / -1;
+    margin: 20px 0 0 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #1976d2;
+    color: #1976d2;
+}
+
+.section-header:first-child {
+    margin-top: 0;
+}
+
 .card {
-
     background: white;
-
     padding: 20px;
-
     border-radius: 12px;
-
-    box-shadow:
-        0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
 .card h2 {
@@ -38,23 +45,17 @@ ul {
 }
 
 .kpis{
+    grid-column: 1 / -1;
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
     gap:20px;
-    margin-bottom:30px;
-}
-
-.card{
-    background:white;
-    padding:20px;
-    border-radius:12px;
-    box-shadow:0 2px 8px rgba(0,0,0,0.1);
 }
 
 .card p{
     font-size:28px;
     font-weight:bold;
 }
+
 .modal{
 
     display:none;
@@ -86,6 +87,10 @@ ul {
     padding:20px;
 
     border-radius:10px;
+
+    max-height: 70vh;
+
+    overflow-y: auto;
 }
 
 .respuestaIA{
@@ -103,4 +108,57 @@ ul {
     white-space:pre-wrap;
 
     font-family:Consolas, monospace;
+}
+
+/* Formularios */
+
+input, select {
+    padding: 8px;
+    margin: 4px 4px 4px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+button {
+    padding: 8px 14px;
+    margin: 4px 4px 4px 0;
+    border: none;
+    border-radius: 6px;
+    background: #1976d2;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #125a9c;
+}
+
+/* Tablas */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+th, td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background: #f4f6f9;
+}
+
+/* Líneas de pedido dinámicas */
+
+.linea-pedido {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
 }

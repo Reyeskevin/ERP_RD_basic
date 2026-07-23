@@ -97,6 +97,9 @@ def crear_pedido_multiple(db, datos):
 
     total_pedido = 0
 
+    agregados = []
+    omitidos = []
+
     for item in datos.productos:
 
         producto = (
@@ -106,9 +109,18 @@ def crear_pedido_multiple(db, datos):
         )
 
         if not producto:
+            omitidos.append({
+                "producto_id": item.producto_id,
+                "motivo": "Producto no encontrado"
+            })
             continue
 
         if producto.stock < item.cantidad:
+            omitidos.append({
+                "producto_id": item.producto_id,
+                "producto": producto.nombre,
+                "motivo": "Stock insuficiente"
+            })
             continue
 
         precio_cliente = (
@@ -121,6 +133,11 @@ def crear_pedido_multiple(db, datos):
         )
 
         if not precio_cliente:
+            omitidos.append({
+                "producto_id": item.producto_id,
+                "producto": producto.nombre,
+                "motivo": "Sin precio configurado para este cliente"
+            })
             continue
 
         subtotal = (
@@ -150,6 +167,12 @@ def crear_pedido_multiple(db, datos):
 
         total_pedido += subtotal
 
+        agregados.append({
+            "producto_id": item.producto_id,
+            "producto": producto.nombre,
+            "cantidad": item.cantidad
+        })
+
     pedido.total = total_pedido
 
     db.commit()
@@ -157,5 +180,7 @@ def crear_pedido_multiple(db, datos):
     return {
         "pedido_id": pedido.id,
         "total": total_pedido,
-        "productos": len(datos.productos)
+        "productos": len(agregados),
+        "agregados": agregados,
+        "omitidos": omitidos
     }

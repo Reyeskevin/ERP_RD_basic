@@ -11,199 +11,272 @@
 
     <h1>Dashboard Comercial IA</h1>
 
-
-      <button onclick="exportarExcel()">
-          📊 Exportar Excel
-      </button>
-
- <div class="grid">
-
-    <div class="kpis">
-
-        <div class="card">
-            <h3>Productos Registrados</h3>
-            <p id="productosRegistrados">0</p>
-        </div>
-
-        <div class="card">
-            <h3>Inventario Total</h3>
-            <p id="inventarioTotal">0</p>
-        </div>
-
-        <div class="card">
-            <h3>Productos Críticos</h3>
-            <p id="productosCriticos">0</p>
-        </div>
-
-        <div class="card">
-            <h3>Cartera Pendiente</h3>
-            <p id="carteraPendiente">$0</p>
-        </div>
-
-    </div>
-
-    <div class="card">
-        <h2>Ventas del Mes</h2>
-        <p id="ventas-mes">$0</p>
-    </div>
-
-    <div class="card">
-        <h2>Clientes</h2>
-
-        <input
-            id="nombreCliente"
-            placeholder="Nombre">
-
-        <input
-            id="telefonoCliente"
-            placeholder="Teléfono">
-
-        <input
-            id="direccionCliente"
-            placeholder="Dirección">
-
-        <button onclick="crearCliente()">
-            Crear Cliente
-        </button>
-
-        <hr>
-
-        <div id="listaClientes"></div>
-    </div>
-
-    <div class="card">
-        <h2>Productos Más Vendidos</h2>
-        <canvas id="graficoProductos"></canvas>
-    </div>
-
-    <div class="card">
-        <h2>Top Clientes</h2>
-        <canvas id="graficoClientes"></canvas>
-    </div>
-
-    <div class="card">
-        <h2>Alertas de Inventario</h2>
-        <div id="alertasInventario"></div>
-    </div>
-
-    <div class="card">
-        <h2>Pedidos Recientes</h2>
-        <div id="pedidosRecientes"></div>
-    </div>
-
-    <div class="card">
-        <h2>Facturas Generadas</h2>
-        <div id="listaFacturas"></div>
-    </div>
-    <div class="card">
-    <h2>Actividad IA</h2>
-
-    <div id="timelineIA">
-    </div>
-</div>
-
-</div>
-    </div>
-
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="dashboard.js"></script>
-
-<div id="modalAbono" class="modal">
-
-    <div class="modal-content">
-
-        <h2>Registrar Abono</h2>
-
-        <p id="pedidoAbono"></p>
-        <p id="pedidoAbono"></p>
-
-        <p id="clienteAbonoNombre"></p>
-
-        <input
-            id="valorAbono"
-            placeholder="Valor"
-            type="number"
-        >
-
-        <br><br>
-
-        <button onclick="guardarAbono()">
-            Guardar
-        </button>
-
-        <button onclick="cerrarModalAbono()">
-            Cancelar
-        </button>
-
-    </div>
-
-</div>
-
-<div class="card">
-
-<h2>🧠 Inteligencia Comercial</h2>
-
-<div id="inteligenciaIA">
-
-Cargando...
-
-</div>
-
-</div>
-
-<div id="modalEstadoCuenta" class="modal">
-
-    <div class="modal-content">
-
-        <h2>Estado de Cuenta</h2>
-
-        <div id="contenidoEstadoCuenta">
-        </div>
-
-        <br>
-
-        <button
-            onclick="cerrarEstadoCuenta()"
-        >
-            Cerrar
-        </button>
-
-    </div>
-
-</div>
-
-<div class="card">
-    <h2>💰 Top Deudores</h2>
-
-    <div id="topDeudores"></div>
-</div>
-
-<div class="card">
-    <h2>🚨 Alertas Inteligentes</h2>
-
-    <div id="alertasNegocio"></div>
-</div>
-
-<div class="card">
-
-    <h2>Asistente Comercial IA</h2>
-
-    <input
-        id="preguntaAgente"
-        placeholder="Escribe una instrucción..."
-    >
-
-    <button onclick="preguntarAgente()">
-        Enviar
+    <button onclick="exportarExcel()">
+        📊 Exportar Excel
     </button>
 
-    <hr>
+    <div class="grid">
 
-    <div id="respuestaAgente"></div>
+        <h2 class="section-header">Resumen</h2>
 
-</div>
+        <div class="kpis">
 
+            <div class="card">
+                <h3>Productos Registrados</h3>
+                <p id="productosRegistrados">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Inventario Total</h3>
+                <p id="inventarioTotal">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Productos Críticos</h3>
+                <p id="productosCriticos">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Cartera Pendiente</h3>
+                <p id="carteraPendiente">$0</p>
+            </div>
+
+        </div>
+
+        <div class="card">
+            <h2>Ventas del Mes</h2>
+            <p id="ventas-mes">$0</p>
+        </div>
+
+        <div class="card">
+            <h2>🧠 Inteligencia Comercial</h2>
+            <div id="inteligenciaIA">Cargando...</div>
+        </div>
+
+        <div class="card">
+            <h2>🚨 Alertas Inteligentes</h2>
+            <div id="alertasNegocio"></div>
+        </div>
+
+        <h2 class="section-header">Pedidos</h2>
+
+        <div class="card">
+            <h2>Nuevo Pedido</h2>
+            <p>Crea un pedido con uno o varios productos para un cliente.</p>
+            <button onclick="abrirModalPedido()">+ Nuevo Pedido</button>
+        </div>
+
+        <div class="card">
+            <h2>Pedidos Recientes</h2>
+            <div id="pedidosRecientes"></div>
+        </div>
+
+        <div class="card">
+            <h2>Facturas Generadas</h2>
+            <div id="listaFacturas"></div>
+        </div>
+
+        <h2 class="section-header">Clientes</h2>
+
+        <div class="card">
+            <h2>Clientes</h2>
+
+            <input id="nombreCliente" placeholder="Nombre">
+            <input id="telefonoCliente" placeholder="Teléfono">
+            <input id="direccionCliente" placeholder="Dirección">
+
+            <button onclick="crearCliente()">Crear Cliente</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Dirección</th>
+                        <th>Pedidos</th>
+                        <th>Compras</th>
+                        <th>Saldo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="listaClientes"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Precios por Cliente</h2>
+            <p>Un producto solo puede agregarse a un pedido de un cliente si tiene precio configurado.</p>
+
+            <select id="clientePrecio"></select>
+            <select id="productoPrecio"></select>
+            <input id="valorPrecio" type="number" placeholder="Precio">
+
+            <button onclick="guardarPrecio()">Guardar Precio</button>
+
+            <table>
+                <thead>
+                    <tr><th>Cliente</th><th>Producto</th><th>Precio</th></tr>
+                </thead>
+                <tbody id="listaPrecios"></tbody>
+            </table>
+        </div>
+
+        <h2 class="section-header">Inventario</h2>
+
+        <div class="card">
+            <h2>Productos</h2>
+
+            <input id="codigoProducto" placeholder="Código">
+            <input id="nombreProducto" placeholder="Nombre">
+            <input id="stockProducto" type="number" placeholder="Stock inicial">
+            <input id="stockMinimoProducto" type="number" placeholder="Stock mínimo">
+
+            <button onclick="crearProducto()">Crear Producto</button>
+
+            <table>
+                <thead>
+                    <tr><th>Código</th><th>Nombre</th><th>Stock</th><th>Stock Mínimo</th></tr>
+                </thead>
+                <tbody id="tablaProductos"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Entradas / Salidas de Inventario</h2>
+
+            <select id="productoMovimiento"></select>
+            <select id="tipoMovimiento">
+                <option value="entrada">Entrada</option>
+                <option value="salida">Salida</option>
+            </select>
+            <input id="cantidadMovimiento" type="number" placeholder="Cantidad">
+
+            <button onclick="registrarMovimiento()">Registrar</button>
+
+            <table>
+                <thead>
+                    <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th></tr>
+                </thead>
+                <tbody id="tablaMovimientos"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Alertas de Inventario</h2>
+            <div id="alertasInventario"></div>
+        </div>
+
+        <div class="card">
+            <h2>Productos Más Vendidos</h2>
+            <canvas id="graficoProductos"></canvas>
+        </div>
+
+        <h2 class="section-header">Cartera / Cobros</h2>
+
+        <div class="card">
+            <h2>💰 Top Deudores</h2>
+            <div id="topDeudores"></div>
+        </div>
+
+        <div class="card">
+            <h2>Top Clientes</h2>
+            <canvas id="graficoClientes"></canvas>
+        </div>
+
+        <h2 class="section-header">Inteligencia IA</h2>
+
+        <div class="card">
+            <h2>Actividad IA</h2>
+            <div id="timelineIA"></div>
+        </div>
+
+        <div class="card">
+            <h2>Asistente Comercial IA</h2>
+
+            <input id="preguntaAgente" placeholder="Escribe una instrucción...">
+            <button onclick="preguntarAgente()">Enviar</button>
+
+            <hr>
+
+            <div id="respuestaAgente"></div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="dashboard.js"></script>
+
+    <div id="modalAbono" class="modal">
+        <div class="modal-content">
+            <h2>Registrar Abono</h2>
+
+            <p id="pedidoAbono"></p>
+            <p id="clienteAbonoNombre"></p>
+
+            <input id="valorAbono" placeholder="Valor" type="number">
+
+            <br><br>
+
+            <button onclick="guardarAbono()">Guardar</button>
+            <button onclick="cerrarModalAbono()">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modalEstadoCuenta" class="modal">
+        <div class="modal-content">
+            <h2>Estado de Cuenta</h2>
+
+            <div id="contenidoEstadoCuenta"></div>
+
+            <br>
+
+            <button onclick="cerrarEstadoCuenta()">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="modalEditarCliente" class="modal">
+        <div class="modal-content">
+            <h2>Editar Cliente</h2>
+
+            <input id="nombreEditCliente" placeholder="Nombre">
+            <input id="telefonoEditCliente" placeholder="Teléfono">
+            <input id="direccionEditCliente" placeholder="Dirección">
+
+            <br><br>
+
+            <button onclick="guardarEdicionCliente()">Guardar</button>
+            <button onclick="cerrarModalEditarCliente()">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modalHistorialCliente" class="modal">
+        <div class="modal-content">
+            <h2>Historial de Compras</h2>
+
+            <div id="contenidoHistorialCliente"></div>
+
+            <br>
+
+            <button onclick="cerrarHistorialCliente()">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="modalPedido" class="modal">
+        <div class="modal-content">
+            <h2>Nuevo Pedido</h2>
+
+            <select id="clientePedido"></select>
+
+            <div id="lineasPedido"></div>
+
+            <button type="button" onclick="agregarLineaPedido()">+ Agregar producto</button>
+
+            <br><br>
+
+            <button onclick="guardarPedido()">Crear Pedido</button>
+            <button onclick="cerrarModalPedido()">Cancelar</button>
+        </div>
+    </div>
 
 </body>
 </html>

@@ -7,10 +7,11 @@ from models.schemas import ClienteCreate
 
 from services.cliente_service import (
     crear_cliente,
-    listar_clientes, 
+    listar_clientes,
     historial_cliente,
     eliminar_cliente,
-    estado_cuenta_cliente
+    estado_cuenta_cliente,
+    actualizar_cliente
 
 )
 
@@ -39,6 +40,19 @@ def obtener_historial_cliente(
     return historial_cliente(
         db,
         nombre
+    )
+
+
+@router.put("/clientes/{cliente_id}")
+def editar_cliente(
+    cliente_id: int,
+    cliente: ClienteCreate,
+    db: Session = Depends(get_db)
+):
+    return actualizar_cliente(
+        db,
+        cliente_id,
+        cliente
     )
 
 
