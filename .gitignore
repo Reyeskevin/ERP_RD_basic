@@ -7,3 +7,4 @@ comercial.db
 facturas/
 remisiones/
 reportes/
+backend/.env.telegram

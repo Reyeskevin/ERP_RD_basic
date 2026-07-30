@@ -1,0 +1,12 @@
+[Unit]
+Description=ERP Comercial - Tunel ngrok (Telegram webhook)
+After=network-online.target erp-backend.service
+Requires=erp-backend.service
+
+[Service]
+ExecStart=%h/.local/bin/ngrok http --domain=prone-commuting-activist.ngrok-free.dev 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

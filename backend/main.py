@@ -28,6 +28,7 @@ from routes.agente import router as agente_router
 from routes.abonos import router as abonos_router
 from routes.cotizaciones import router as cotizacion_router
 from routes.seguimientos import router as seguimiento_router
+from routes.telegram import router as telegram_router
 
 import models.seguimiento
 
@@ -72,6 +73,7 @@ app.include_router(facturas_router)
 app.include_router(analiticas_router)
 app.include_router(agente_router)
 app.include_router(seguimiento_router)
+app.include_router(telegram_router)
 
 
 @app.get("/")

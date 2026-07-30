@@ -21,7 +21,6 @@ def detectar_intencion(texto):
         "vende",
         "vendele",
         "vender",
-        "venta",
         "pedido para",
         "despachar",
         "agrega",
