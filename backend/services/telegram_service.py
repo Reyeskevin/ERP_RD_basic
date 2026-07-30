@@ -9,7 +9,7 @@ def _url(metodo):
 
 def enviar_mensaje(chat_id, texto):
 
-    requests.post(
+    respuesta = requests.post(
         _url("sendMessage"),
         json={
             "chat_id": chat_id,
@@ -17,6 +17,12 @@ def enviar_mensaje(chat_id, texto):
         },
         timeout=10
     )
+
+    if respuesta.status_code != 200:
+        print(
+            f"[telegram] fallo al enviar mensaje a {chat_id}: "
+            f"{respuesta.status_code} {respuesta.text}"
+        )
 
 
 def formatear_respuesta(respuesta):
