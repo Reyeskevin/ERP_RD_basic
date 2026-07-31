@@ -154,6 +154,24 @@ th {
     background: #f4f6f9;
 }
 
+/* Contenedores con altura fija y scroll para listas/historicos */
+
+.scroll-box {
+    max-height: 320px;
+    overflow-y: auto;
+    margin-top: 10px;
+}
+
+.scroll-box table {
+    margin-top: 0;
+}
+
+.scroll-box thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
 /* Líneas de pedido dinámicas */
 
 .linea-pedido {

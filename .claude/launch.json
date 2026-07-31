@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd /home/usuario/Agente-Comercial/frontend && python3 -m http.server 5500"],
+      "port": 5500
+    }
+  ]
+}

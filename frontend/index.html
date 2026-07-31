@@ -55,7 +55,7 @@
 
         <div class="card">
             <h2>🚨 Alertas Inteligentes</h2>
-            <div id="alertasNegocio"></div>
+            <div id="alertasNegocio" class="scroll-box"></div>
         </div>
 
         <h2 class="section-header">Pedidos</h2>
@@ -68,12 +68,12 @@
 
         <div class="card">
             <h2>Pedidos Recientes</h2>
-            <div id="pedidosRecientes"></div>
+            <div id="pedidosRecientes" class="scroll-box"></div>
         </div>
 
         <div class="card">
             <h2>Facturas Generadas</h2>
-            <div id="listaFacturas"></div>
+            <div id="listaFacturas" class="scroll-box"></div>
         </div>
 
         <h2 class="section-header">Clientes</h2>
@@ -87,20 +87,22 @@
 
             <button onclick="crearCliente()">Crear Cliente</button>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Teléfono</th>
-                        <th>Dirección</th>
-                        <th>Pedidos</th>
-                        <th>Compras</th>
-                        <th>Saldo</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="listaClientes"></tbody>
-            </table>
+            <div class="scroll-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Teléfono</th>
+                            <th>Dirección</th>
+                            <th>Pedidos</th>
+                            <th>Compras</th>
+                            <th>Saldo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaClientes"></tbody>
+                </table>
+            </div>
         </div>
 
         <div class="card">
@@ -113,12 +115,14 @@
 
             <button onclick="guardarPrecio()">Guardar Precio</button>
 
-            <table>
-                <thead>
-                    <tr><th>Cliente</th><th>Producto</th><th>Precio</th></tr>
-                </thead>
-                <tbody id="listaPrecios"></tbody>
-            </table>
+            <div class="scroll-box">
+                <table>
+                    <thead>
+                        <tr><th>Cliente</th><th>Producto</th><th>Precio</th></tr>
+                    </thead>
+                    <tbody id="listaPrecios"></tbody>
+                </table>
+            </div>
         </div>
 
         <h2 class="section-header">Inventario</h2>
@@ -133,12 +137,14 @@
 
             <button onclick="crearProducto()">Crear Producto</button>
 
-            <table>
-                <thead>
-                    <tr><th>Código</th><th>Nombre</th><th>Stock</th><th>Stock Mínimo</th></tr>
-                </thead>
-                <tbody id="tablaProductos"></tbody>
-            </table>
+            <div class="scroll-box">
+                <table>
+                    <thead>
+                        <tr><th>Código</th><th>Nombre</th><th>Stock</th><th>Stock Mínimo</th></tr>
+                    </thead>
+                    <tbody id="tablaProductos"></tbody>
+                </table>
+            </div>
         </div>
 
         <div class="card">
@@ -153,17 +159,19 @@
 
             <button onclick="registrarMovimiento()">Registrar</button>
 
-            <table>
-                <thead>
-                    <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th></tr>
-                </thead>
-                <tbody id="tablaMovimientos"></tbody>
-            </table>
+            <div class="scroll-box">
+                <table>
+                    <thead>
+                        <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th></tr>
+                    </thead>
+                    <tbody id="tablaMovimientos"></tbody>
+                </table>
+            </div>
         </div>
 
         <div class="card">
             <h2>Alertas de Inventario</h2>
-            <div id="alertasInventario"></div>
+            <div id="alertasInventario" class="scroll-box"></div>
         </div>
 
         <div class="card">
@@ -175,7 +183,7 @@
 
         <div class="card">
             <h2>💰 Top Deudores</h2>
-            <div id="topDeudores"></div>
+            <div id="topDeudores" class="scroll-box"></div>
         </div>
 
         <div class="card">
@@ -187,7 +195,7 @@
 
         <div class="card">
             <h2>Actividad IA</h2>
-            <div id="timelineIA"></div>
+            <div id="timelineIA" class="scroll-box"></div>
         </div>
 
         <div class="card">
