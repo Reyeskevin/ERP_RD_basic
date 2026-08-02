@@ -2,12 +2,23 @@ from models.pedido import Pedido
 from models.detalle_pedido import DetallePedido
 from models.producto import Producto
 from models.movimiento import Movimiento
+from models.cliente import Cliente
 
 from datetime import datetime
 
-from models.precio_cliente import PrecioCliente
+from services.precio_service import precio_para_zona
+
 
 def crear_pedido(db, datos):
+
+    cliente = (
+        db.query(Cliente)
+        .filter(Cliente.id == datos.cliente_id)
+        .first()
+    )
+
+    if not cliente:
+        return {"error": "Cliente no encontrado"}
 
     producto = (
         db.query(Producto)
@@ -21,21 +32,12 @@ def crear_pedido(db, datos):
     if producto.stock < datos.cantidad:
         return {"error": "Stock insuficiente"}
 
-    precio_cliente = (
-    db.query(PrecioCliente)
-    .filter(
-        PrecioCliente.cliente_id == datos.cliente_id,
-        PrecioCliente.producto_id == datos.producto_id
-    )
-    .first()
-)
+    precio_unitario = precio_para_zona(producto, cliente.zona)
 
-    if not precio_cliente:
+    if not precio_unitario:
         return {
-        "error": "No existe precio configurado para este cliente"
+        "error": "El producto no tiene precio configurado para esa zona"
     }
-
-    precio_unitario = precio_cliente.precio
 
     total = precio_unitario * datos.cantidad
 
@@ -82,7 +84,14 @@ def crear_pedido(db, datos):
 }
 def crear_pedido_multiple(db, datos):
 
-    from models.precio_cliente import PrecioCliente
+    cliente = (
+        db.query(Cliente)
+        .filter(Cliente.id == datos.cliente_id)
+        .first()
+    )
+
+    if not cliente:
+        return {"error": "Cliente no encontrado"}
 
     pedido = Pedido(
         cliente_id=datos.cliente_id,
@@ -123,25 +132,18 @@ def crear_pedido_multiple(db, datos):
             })
             continue
 
-        precio_cliente = (
-            db.query(PrecioCliente)
-            .filter(
-                PrecioCliente.cliente_id == datos.cliente_id,
-                PrecioCliente.producto_id == producto.id
-            )
-            .first()
-        )
+        precio_unitario = precio_para_zona(producto, cliente.zona)
 
-        if not precio_cliente:
+        if not precio_unitario:
             omitidos.append({
                 "producto_id": item.producto_id,
                 "producto": producto.nombre,
-                "motivo": "Sin precio configurado para este cliente"
+                "motivo": "El producto no tiene precio configurado para esa zona"
             })
             continue
 
         subtotal = (
-            precio_cliente.precio *
+            precio_unitario *
             item.cantidad
         )
 
@@ -149,7 +151,7 @@ def crear_pedido_multiple(db, datos):
             pedido_id=pedido.id,
             producto_id=producto.id,
             cantidad=item.cantidad,
-            precio_unitario=precio_cliente.precio
+            precio_unitario=precio_unitario
         )
 
         db.add(detalle)

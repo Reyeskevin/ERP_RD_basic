@@ -12,6 +12,8 @@ from services.descuento_service import (
     descuento_recomendado
 )
 
+from services.precio_service import precio_para_zona
+
 
 def crear_cotizacion(
     db,
@@ -52,7 +54,7 @@ def crear_cotizacion(
         cantidad
     )
 
-    precio_unitario = producto.precio
+    precio_unitario = precio_para_zona(producto, cliente.zona)
 
     subtotal = precio_unitario * cantidad
 

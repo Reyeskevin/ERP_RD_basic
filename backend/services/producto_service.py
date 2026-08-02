@@ -5,7 +5,9 @@ def crear_producto(db, datos):
         codigo=datos.codigo,
         nombre=datos.nombre,
         stock=datos.stock,
-        stock_minimo=datos.stock_minimo
+        stock_minimo=datos.stock_minimo,
+        precio_ciudad=datos.precio_ciudad,
+        precio_fuera=datos.precio_fuera
     )
 
     db.add(producto)

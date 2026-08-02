@@ -35,6 +35,7 @@ from services.analitica_service import (
 from services.abono_service import estado_cuenta_cliente
 from services.cotizacion_service import crear_cotizacion
 from services.descuento_service import descuento_recomendado
+from services.precio_service import precio_para_zona
 from services.seguimiento_service import seguimientos_pendientes
 from services.planificador_service import plan_del_dia
 from services.ollama_service import preguntar_ia
@@ -298,7 +299,7 @@ def negociar_descuento(db, texto):
 
     descuento = descuento_recomendado(historial, cantidad)
 
-    precio_normal = producto.precio * cantidad
+    precio_normal = precio_para_zona(producto, cliente.zona) * cantidad
 
     precio_final = precio_normal * (1 - descuento / 100)
 

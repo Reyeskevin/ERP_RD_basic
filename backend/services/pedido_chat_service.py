@@ -8,6 +8,7 @@ from models.detalle_pedido import DetallePedido
 
 from services.memoria_service import guardar_memoria_pedido
 from services.abono_service import registrar_abono
+from services.precio_service import precio_para_zona
 
 
 def procesar_pedido_chat(
@@ -64,14 +65,20 @@ def procesar_pedido_chat(
                 f"Disponibles: {producto.stock}"
             }
 
+        precio_unitario = precio_para_zona(
+            producto,
+            cliente_encontrado.zona
+        )
+
         subtotal = (
             cantidad *
-            producto.precio
+            precio_unitario
         )
 
         items.append({
             "producto": producto,
             "cantidad": cantidad,
+            "precio_unitario": precio_unitario,
             "subtotal": subtotal
         })
 
@@ -101,7 +108,7 @@ def procesar_pedido_chat(
             pedido_id=pedido.id,
             producto_id=item["producto"].id,
             cantidad=item["cantidad"],
-            precio_unitario=item["producto"].precio
+            precio_unitario=item["precio_unitario"]
         )
 
         db.add(detalle)

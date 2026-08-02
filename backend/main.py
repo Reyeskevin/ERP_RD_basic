@@ -10,7 +10,6 @@ import models.cliente
 import models.movimiento
 import models.pedido
 import models.detalle_pedido
-import models.precio_cliente
 import models.chat
 import models.abono
 from models.cotizacion import Cotizacion
@@ -19,7 +18,6 @@ from routes.productos import router as productos_router
 from routes.clientes import router as clientes_router
 from routes.movimientos import router as movimientos_router
 from routes.pedidos import router as pedidos_router
-from routes.precios_cliente import router as precios_cliente_router
 from routes.remisiones import router as remisiones_router
 from routes.reportes import router as reportes_router
 from routes.facturas import router as facturas_router
@@ -66,7 +64,6 @@ app.include_router(productos_router)
 app.include_router(clientes_router)
 app.include_router(movimientos_router)
 app.include_router(pedidos_router)
-app.include_router(precios_cliente_router)
 app.include_router(remisiones_router)
 app.include_router(reportes_router)
 app.include_router(facturas_router)

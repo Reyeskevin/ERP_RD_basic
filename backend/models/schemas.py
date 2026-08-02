@@ -5,6 +5,8 @@ class ProductoCreate(BaseModel):
     nombre: str
     stock: int
     stock_minimo: int
+    precio_ciudad: float = 0
+    precio_fuera: float = 0
 
 class ProductoResponse(BaseModel):
     id: int
@@ -12,14 +14,17 @@ class ProductoResponse(BaseModel):
     nombre: str
     stock: int
     stock_minimo: int
+    precio_ciudad: float
+    precio_fuera: float
 
     class Config:
         from_attributes = True
-    
+
 class ClienteCreate(BaseModel):
     nombre: str
     telefono: str
     direccion: str
+    zona: str = "ciudad"
 
 
 class ClienteResponse(BaseModel):
@@ -27,6 +32,7 @@ class ClienteResponse(BaseModel):
     nombre: str
     telefono: str
     direccion: str
+    zona: str
 
     class Config:
         from_attributes = True
@@ -40,11 +46,6 @@ class PedidoCreate(BaseModel):
     cliente_id: int
     producto_id: int
     cantidad: int
-
-class PrecioClienteCreate(BaseModel):
-    cliente_id: int
-    producto_id: int
-    precio: float
 
 class ItemPedido(BaseModel):
     producto_id: int

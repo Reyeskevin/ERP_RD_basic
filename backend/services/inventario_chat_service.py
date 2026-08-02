@@ -18,7 +18,8 @@ def consultar_precio(producto):
 
     return {
         "producto": producto.nombre,
-        "precio": producto.precio
+        "precio_ciudad": producto.precio_ciudad,
+        "precio_fuera": producto.precio_fuera
     }
 
 

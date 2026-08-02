@@ -8,3 +8,4 @@ class Cliente(Base):
     nombre = Column(String)
     telefono = Column(String)
     direccion = Column(String)
+    zona = Column(String, default="ciudad")  # "ciudad" (dentro de Bogota) o "fuera"

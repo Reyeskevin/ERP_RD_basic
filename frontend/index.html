@@ -84,6 +84,10 @@
             <input id="nombreCliente" placeholder="Nombre">
             <input id="telefonoCliente" placeholder="Teléfono">
             <input id="direccionCliente" placeholder="Dirección">
+            <select id="zonaCliente">
+                <option value="ciudad">Dentro de Bogotá</option>
+                <option value="fuera">Fuera de Bogotá</option>
+            </select>
 
             <button onclick="crearCliente()">Crear Cliente</button>
 
@@ -94,6 +98,7 @@
                             <th>Nombre</th>
                             <th>Teléfono</th>
                             <th>Dirección</th>
+                            <th>Zona</th>
                             <th>Pedidos</th>
                             <th>Compras</th>
                             <th>Saldo</th>
@@ -101,26 +106,6 @@
                         </tr>
                     </thead>
                     <tbody id="listaClientes"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>Precios por Cliente</h2>
-            <p>Un producto solo puede agregarse a un pedido de un cliente si tiene precio configurado.</p>
-
-            <select id="clientePrecio"></select>
-            <select id="productoPrecio"></select>
-            <input id="valorPrecio" type="number" placeholder="Precio">
-
-            <button onclick="guardarPrecio()">Guardar Precio</button>
-
-            <div class="scroll-box">
-                <table>
-                    <thead>
-                        <tr><th>Cliente</th><th>Producto</th><th>Precio</th></tr>
-                    </thead>
-                    <tbody id="listaPrecios"></tbody>
                 </table>
             </div>
         </div>
@@ -134,13 +119,15 @@
             <input id="nombreProducto" placeholder="Nombre">
             <input id="stockProducto" type="number" placeholder="Stock inicial">
             <input id="stockMinimoProducto" type="number" placeholder="Stock mínimo">
+            <input id="precioCiudadProducto" type="number" placeholder="Precio dentro de Bogotá">
+            <input id="precioFueraProducto" type="number" placeholder="Precio fuera de Bogotá">
 
             <button onclick="crearProducto()">Crear Producto</button>
 
             <div class="scroll-box">
                 <table>
                     <thead>
-                        <tr><th>Código</th><th>Nombre</th><th>Stock</th><th>Stock Mínimo</th></tr>
+                        <tr><th>Código</th><th>Nombre</th><th>Stock</th><th>Stock Mínimo</th><th>Precio Ciudad</th><th>Precio Fuera</th></tr>
                     </thead>
                     <tbody id="tablaProductos"></tbody>
                 </table>
@@ -249,6 +236,10 @@
             <input id="nombreEditCliente" placeholder="Nombre">
             <input id="telefonoEditCliente" placeholder="Teléfono">
             <input id="direccionEditCliente" placeholder="Dirección">
+            <select id="zonaEditCliente">
+                <option value="ciudad">Dentro de Bogotá</option>
+                <option value="fuera">Fuera de Bogotá</option>
+            </select>
 
             <br><br>
 

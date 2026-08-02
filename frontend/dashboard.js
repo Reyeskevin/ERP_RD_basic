@@ -382,6 +382,7 @@ async function cargarClientes(){
                 <td>${c.nombre}</td>
                 <td>${c.telefono}</td>
                 <td>${c.direccion}</td>
+                <td>${c.zona === 'fuera' ? 'Fuera de Bogotá' : 'Dentro de Bogotá'}</td>
                 <td>${c.pedidos}</td>
                 <td>$${c.compras.toLocaleString()}</td>
                 <td style="color:${c.saldo > 0 ? 'red' : 'green'};">
@@ -402,10 +403,8 @@ async function cargarClientes(){
     ).join("");
 
     const selectPedido = document.getElementById("clientePedido");
-    const selectPrecio = document.getElementById("clientePrecio");
 
     if(selectPedido) selectPedido.innerHTML = opcionesCliente;
-    if(selectPrecio) selectPrecio.innerHTML = opcionesCliente;
 }
 
 function abrirModalEditarCliente(id){
@@ -421,6 +420,7 @@ function abrirModalEditarCliente(id){
     document.getElementById("nombreEditCliente").value = cliente.nombre;
     document.getElementById("telefonoEditCliente").value = cliente.telefono;
     document.getElementById("direccionEditCliente").value = cliente.direccion;
+    document.getElementById("zonaEditCliente").value = cliente.zona || "ciudad";
 
     document.getElementById("modalEditarCliente").style.display = "block";
 }
@@ -435,13 +435,14 @@ async function guardarEdicionCliente(){
     const nombre = document.getElementById("nombreEditCliente").value;
     const telefono = document.getElementById("telefonoEditCliente").value;
     const direccion = document.getElementById("direccionEditCliente").value;
+    const zona = document.getElementById("zonaEditCliente").value;
 
     await fetch(
         `${API}/clientes/${clienteEditandoId}`,
         {
             method: "PUT",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({nombre, telefono, direccion})
+            body: JSON.stringify({nombre, telefono, direccion, zona})
         }
     );
 
@@ -515,6 +516,8 @@ async function cargarProductos(){
                     ${p.stock}
                 </td>
                 <td>${p.stock_minimo}</td>
+                <td>$${p.precio_ciudad.toLocaleString()}</td>
+                <td>$${p.precio_fuera.toLocaleString()}</td>
             </tr>
         `;
     });
@@ -524,10 +527,8 @@ async function cargarProductos(){
     ).join("");
 
     const selectMovimiento = document.getElementById("productoMovimiento");
-    const selectPrecio = document.getElementById("productoPrecio");
 
     if(selectMovimiento) selectMovimiento.innerHTML = opcionesProducto;
-    if(selectPrecio) selectPrecio.innerHTML = opcionesProducto;
 }
 
 async function crearProducto(){
@@ -536,6 +537,8 @@ async function crearProducto(){
     const nombre = document.getElementById("nombreProducto").value;
     const stock = Number(document.getElementById("stockProducto").value);
     const stock_minimo = Number(document.getElementById("stockMinimoProducto").value);
+    const precio_ciudad = Number(document.getElementById("precioCiudadProducto").value) || 0;
+    const precio_fuera = Number(document.getElementById("precioFueraProducto").value) || 0;
 
     if(!codigo || !nombre){
         alert("Código y nombre son obligatorios");
@@ -547,7 +550,7 @@ async function crearProducto(){
         {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({codigo, nombre, stock, stock_minimo})
+            body: JSON.stringify({codigo, nombre, stock, stock_minimo, precio_ciudad, precio_fuera})
         }
     );
 
@@ -555,6 +558,8 @@ async function crearProducto(){
     document.getElementById("nombreProducto").value = "";
     document.getElementById("stockProducto").value = "";
     document.getElementById("stockMinimoProducto").value = "";
+    document.getElementById("precioCiudadProducto").value = "";
+    document.getElementById("precioFueraProducto").value = "";
 
     cargarProductos();
     cargarKPIs();
@@ -632,73 +637,6 @@ async function registrarMovimiento(){
     cargarProductos();
     cargarKPIs();
     cargarAlertas();
-}
-
-async function cargarPrecios(){
-
-    const precios = await fetch(
-        `${API}/precios-cliente`
-    ).then(r => r.json());
-
-    const contenedor = document.getElementById("listaPrecios");
-
-    contenedor.innerHTML = "";
-
-    precios.forEach(pr => {
-
-        const cliente = clientesCache.find(
-            c => c.id === pr.cliente_id
-        );
-
-        const producto = productosCache.find(
-            p => p.id === pr.producto_id
-        );
-
-        contenedor.innerHTML += `
-            <tr>
-                <td>${cliente ? cliente.nombre : "—"}</td>
-                <td>${producto ? producto.nombre : "—"}</td>
-                <td>$${pr.precio.toLocaleString()}</td>
-            </tr>
-        `;
-    });
-}
-
-async function guardarPrecio(){
-
-    const cliente_id = Number(
-        document.getElementById("clientePrecio").value
-    );
-
-    const producto_id = Number(
-        document.getElementById("productoPrecio").value
-    );
-
-    const precio = Number(
-        document.getElementById("valorPrecio").value
-    );
-
-    if(!cliente_id || !producto_id || !precio){
-        alert("Completa cliente, producto y precio");
-        return;
-    }
-
-    const respuesta = await fetch(
-        `${API}/precios-cliente`,
-        {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({cliente_id, producto_id, precio})
-        }
-    );
-
-    const data = await respuesta.json();
-
-    alert(data.mensaje || "Precio guardado");
-
-    document.getElementById("valorPrecio").value = "";
-
-    cargarPrecios();
 }
 
 function abrirModalPedido(){
@@ -821,6 +759,11 @@ async function crearCliente(){
             "direccionCliente"
         ).value;
 
+    const zona =
+        document.getElementById(
+            "zonaCliente"
+        ).value;
+
     await fetch(
         `${API}/clientes`,
         {
@@ -834,7 +777,8 @@ async function crearCliente(){
             body: JSON.stringify({
                 nombre,
                 telefono,
-                direccion
+                direccion,
+                zona
             })
         }
     );
@@ -1166,7 +1110,6 @@ Promise.all([
     cargarClientes()
 ]).then(() => {
     cargarMovimientos();
-    cargarPrecios();
 });
 
 setInterval(() => {
