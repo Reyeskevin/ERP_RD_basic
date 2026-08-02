@@ -12,7 +12,11 @@ import requests
 
 def resumen_negocio(db):
 
-    pedidos = db.query(Pedido).all()
+    pedidos = (
+        db.query(Pedido)
+        .filter(Pedido.estado != "ANULADO")
+        .all()
+    )
 
     ventas_totales = sum(
         p.total
@@ -39,6 +43,11 @@ def producto_mas_vendido(db):
 
     detalles = (
         db.query(DetallePedido)
+        .join(
+            Pedido,
+            Pedido.id == DetallePedido.pedido_id
+        )
+        .filter(Pedido.estado != "ANULADO")
         .all()
     )
 
@@ -79,7 +88,11 @@ def producto_mas_vendido(db):
     }
 def mejor_cliente(db):
 
-    pedidos = db.query(Pedido).all()
+    pedidos = (
+        db.query(Pedido)
+        .filter(Pedido.estado != "ANULADO")
+        .all()
+    )
 
     compras = {}
 
@@ -136,6 +149,7 @@ def ventas_mes(db):
 
     total = db.query(func.sum(Pedido.total))\
         .filter(Pedido.fecha >= inicio)\
+        .filter(Pedido.estado != "ANULADO")\
         .scalar()
 
     return {"ventas_mes": total or 0}
@@ -151,6 +165,11 @@ def top_productos(db, limit=5):
             DetallePedido,
             Producto.id == DetallePedido.producto_id
         )
+        .join(
+            Pedido,
+            Pedido.id == DetallePedido.pedido_id
+        )
+        .filter(Pedido.estado != "ANULADO")
         .group_by(
             Producto.id,
             Producto.nombre
@@ -169,7 +188,11 @@ def top_productos(db, limit=5):
 
 def top_clientes(db, limit=5):
 
-    pedidos = db.query(Pedido).all()
+    pedidos = (
+        db.query(Pedido)
+        .filter(Pedido.estado != "ANULADO")
+        .all()
+    )
 
     compras = {}
 
@@ -271,7 +294,7 @@ def cartera_pendiente(db):
 
     pedidos = (
         db.query(Pedido)
-        .filter(Pedido.estado != "PAGADO")
+        .filter(Pedido.estado.notin_(["PAGADO", "ANULADO"]))
         .all()
     )
 
@@ -339,7 +362,8 @@ def top_deudores(db, limite=10):
         pedidos = (
             db.query(Pedido)
             .filter(
-                Pedido.cliente_id == cliente.id
+                Pedido.cliente_id == cliente.id,
+                Pedido.estado != "ANULADO"
             )
             .all()
         )
@@ -408,7 +432,8 @@ def alertas_negocio(db):
         pedidos = (
             db.query(Pedido)
             .filter(
-                Pedido.cliente_id == cliente.id
+                Pedido.cliente_id == cliente.id,
+                Pedido.estado != "ANULADO"
             )
             .all()
         )
@@ -500,7 +525,8 @@ def historial_compras_cliente(
     pedidos = (
         db.query(Pedido)
         .filter(
-            Pedido.cliente_id == cliente_id
+            Pedido.cliente_id == cliente_id,
+            Pedido.estado != "ANULADO"
         )
         .all()
     )

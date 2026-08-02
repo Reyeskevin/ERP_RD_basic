@@ -205,7 +205,7 @@ def pedidos_pendientes(db):
 
     pedidos = (
         db.query(Pedido)
-        .filter(Pedido.estado != "PAGADO")
+        .filter(Pedido.estado.notin_(["PAGADO", "ANULADO"]))
         .all()
     )
 

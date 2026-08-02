@@ -36,14 +36,19 @@ def listar_clientes(db):
             .all()
         )
 
+        pedidos_validos = [
+            p for p in pedidos
+            if p.estado != "ANULADO"
+        ]
+
         total_compras = sum(
             p.total
-            for p in pedidos
+            for p in pedidos_validos
         )
 
         saldo_pendiente = sum(
             p.total
-            for p in pedidos
+            for p in pedidos_validos
             if p.estado != "PAGADO"
         )
 
@@ -53,7 +58,7 @@ def listar_clientes(db):
             "telefono": cliente.telefono,
             "direccion": cliente.direccion,
             "zona": cliente.zona,
-            "pedidos": len(pedidos),
+            "pedidos": len(pedidos_validos),
             "compras": total_compras,
             "saldo": saldo_pendiente
         })
@@ -84,9 +89,14 @@ def historial_cliente(db, nombre_cliente):
         .all()
     )
 
+    pedidos_validos = [
+        p for p in pedidos
+        if p.estado != "ANULADO"
+    ]
+
     total_facturado = sum(
         p.total
-        for p in pedidos
+        for p in pedidos_validos
     )
 
     ultima_compra = (
@@ -109,7 +119,7 @@ def historial_cliente(db, nombre_cliente):
         "cliente": cliente.nombre,
         "telefono": cliente.telefono,
         "direccion": cliente.direccion,
-        "pedidos": len(pedidos),
+        "pedidos": len(pedidos_validos),
         "facturado": total_facturado,
         "ultima_compra": ultima_compra,
         "historial": historial
@@ -199,9 +209,14 @@ def estado_cuenta_cliente(
         .all()
     )
 
+    pedidos_validos = [
+        p for p in pedidos
+        if p.estado != "ANULADO"
+    ]
+
     total_compras = sum(
         p.total
-        for p in pedidos
+        for p in pedidos_validos
     )
 
     total_abonos = sum(
@@ -229,5 +244,5 @@ def estado_cuenta_cliente(
         saldo,
 
         "pedidos":
-        len(pedidos)
+        len(pedidos_validos)
     }

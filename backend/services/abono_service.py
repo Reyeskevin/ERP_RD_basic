@@ -115,6 +115,7 @@ def estado_cuenta_cliente(
     total_compras = sum(
         p.total
         for p in pedidos
+        if p.estado != "ANULADO"
     )
 
     abonos = (

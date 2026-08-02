@@ -186,3 +186,53 @@ def crear_pedido_multiple(db, datos):
         "agregados": agregados,
         "omitidos": omitidos
     }
+
+def anular_pedido(db, pedido_id):
+
+    pedido = (
+        db.query(Pedido)
+        .filter(Pedido.id == pedido_id)
+        .first()
+    )
+
+    if not pedido:
+        return {"error": "Pedido no encontrado"}
+
+    if pedido.estado == "ANULADO":
+        return {"error": "El pedido ya está anulado"}
+
+    detalles = (
+        db.query(DetallePedido)
+        .filter(DetallePedido.pedido_id == pedido.id)
+        .all()
+    )
+
+    for detalle in detalles:
+
+        producto = (
+            db.query(Producto)
+            .filter(Producto.id == detalle.producto_id)
+            .first()
+        )
+
+        if producto:
+
+            producto.stock += detalle.cantidad
+
+            movimiento = Movimiento(
+                producto_id=producto.id,
+                tipo="entrada",
+                cantidad=detalle.cantidad,
+                fecha=str(datetime.now())
+            )
+
+            db.add(movimiento)
+
+    pedido.estado = "ANULADO"
+
+    db.commit()
+
+    return {
+        "mensaje": "Pedido anulado",
+        "pedido_id": pedido.id
+    }

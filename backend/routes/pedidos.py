@@ -10,7 +10,8 @@ from models.schemas import (
 
 from services.pedido_service import (
     crear_pedido,
-    crear_pedido_multiple
+    crear_pedido_multiple,
+    anular_pedido
 )
 
 router = APIRouter()
@@ -109,3 +110,10 @@ def pagar_pedido(
         "mensaje": "Pedido pagado",
         "pedido_id": pedido.id
     }
+
+@router.put("/pedidos/{pedido_id}/anular")
+def anular_pedido_endpoint(
+    pedido_id: int,
+    db: Session = Depends(get_db)
+):
+    return anular_pedido(db, pedido_id)

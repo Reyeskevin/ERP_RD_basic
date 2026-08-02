@@ -160,6 +160,8 @@ async function cargarPedidosRecientes(){
 
     pedidos.forEach(p => {
 
+        const anulado = p.estado === "ANULADO";
+
         contenedor.innerHTML += `
         <div>
             <strong>Pedido #${p.pedido}</strong>
@@ -170,8 +172,6 @@ async function cargarPedidosRecientes(){
 
             <br>
 
-            Estado:
-            <strong>${p.estado}</strong>
             Estado:
             <span
             style="
@@ -187,6 +187,7 @@ async function cargarPedidosRecientes(){
 
             <br><br>
 
+            ${anulado ? "" : `
             <button onclick="facturarPedido(${p.pedido})">
                 Facturar
             </button>
@@ -206,10 +207,49 @@ async function cargarPedidosRecientes(){
             ">
                 Abonar
             </button>
+            <button onclick="anularPedido(${p.pedido})" style="color:red;">
+                Anular
+            </button>
+            `}
             <hr>
         </div>
         `;
     });
+}
+
+async function anularPedido(idPedido){
+
+    if(!confirm(`¿Anular el pedido #${idPedido}? Se repondrá el stock y dejará de contar en cartera y ventas.`)){
+        return;
+    }
+
+    try{
+
+        const respuesta = await fetch(
+            `${API}/pedidos/${idPedido}/anular`,
+            {
+                method: "PUT"
+            }
+        );
+
+        const data = await respuesta.json();
+
+        if(data.error){
+            alert(data.error);
+            return;
+        }
+
+        cargarPedidosRecientes();
+        cargarProductos();
+        cargarMovimientos();
+        cargarClientes();
+        cargarKPIs();
+
+    }catch(error){
+
+        console.error(error);
+        alert("Error anulando el pedido");
+    }
 }
 
 function colorEstado(estado){
@@ -224,6 +264,10 @@ function colorEstado(estado){
 
     if(estado === "ENTREGADO"){
         return "green";
+    }
+
+    if(estado === "ANULADO"){
+        return "red";
     }
 
     return "gray";
