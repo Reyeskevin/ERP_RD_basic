@@ -7,6 +7,15 @@ class ProductoCreate(BaseModel):
     stock_minimo: int
     precio_ciudad: float = 0
     precio_fuera: float = 0
+    precio_especial: float = 0
+
+class ProductoUpdate(BaseModel):
+    codigo: str
+    nombre: str
+    stock_minimo: int
+    precio_ciudad: float = 0
+    precio_fuera: float = 0
+    precio_especial: float = 0
 
 class ProductoResponse(BaseModel):
     id: int
@@ -16,6 +25,7 @@ class ProductoResponse(BaseModel):
     stock_minimo: int
     precio_ciudad: float
     precio_fuera: float
+    precio_especial: float
 
     class Config:
         from_attributes = True

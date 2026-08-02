@@ -11,3 +11,4 @@ class Producto(Base):
     stock_minimo = Column(Integer, default=0)
     precio_ciudad = Column(Float, default=0)
     precio_fuera = Column(Float, default=0)
+    precio_especial = Column(Float, default=0)

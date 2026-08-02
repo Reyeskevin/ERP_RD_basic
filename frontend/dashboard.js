@@ -3,6 +3,7 @@ const API = "http://localhost:8000";
 let pedidoSeleccionado = null;
 let clienteSeleccionado = null;
 let clienteEditandoId = null;
+let productoEditandoId = null;
 let productosCache = [];
 let clientesCache = [];
 
@@ -359,6 +360,12 @@ async function pagarPedido(idPedido){
     }
 }
 
+function zonaLabel(zona){
+    if(zona === 'fuera') return 'Fuera de Bogotá';
+    if(zona === 'especial') return 'Cliente Especial';
+    return 'Dentro de Bogotá';
+}
+
 async function cargarClientes(){
 
     const clientes =
@@ -382,7 +389,7 @@ async function cargarClientes(){
                 <td>${c.nombre}</td>
                 <td>${c.telefono}</td>
                 <td>${c.direccion}</td>
-                <td>${c.zona === 'fuera' ? 'Fuera de Bogotá' : 'Dentro de Bogotá'}</td>
+                <td>${zonaLabel(c.zona)}</td>
                 <td>${c.pedidos}</td>
                 <td>$${c.compras.toLocaleString()}</td>
                 <td style="color:${c.saldo > 0 ? 'red' : 'green'};">
@@ -518,6 +525,10 @@ async function cargarProductos(){
                 <td>${p.stock_minimo}</td>
                 <td>$${p.precio_ciudad.toLocaleString()}</td>
                 <td>$${p.precio_fuera.toLocaleString()}</td>
+                <td>$${p.precio_especial.toLocaleString()}</td>
+                <td>
+                    <button onclick="abrirModalEditarProducto(${p.id})">Editar</button>
+                </td>
             </tr>
         `;
     });
@@ -539,6 +550,7 @@ async function crearProducto(){
     const stock_minimo = Number(document.getElementById("stockMinimoProducto").value);
     const precio_ciudad = Number(document.getElementById("precioCiudadProducto").value) || 0;
     const precio_fuera = Number(document.getElementById("precioFueraProducto").value) || 0;
+    const precio_especial = Number(document.getElementById("precioEspecialProducto").value) || 0;
 
     if(!codigo || !nombre){
         alert("Código y nombre son obligatorios");
@@ -550,7 +562,7 @@ async function crearProducto(){
         {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({codigo, nombre, stock, stock_minimo, precio_ciudad, precio_fuera})
+            body: JSON.stringify({codigo, nombre, stock, stock_minimo, precio_ciudad, precio_fuera, precio_especial})
         }
     );
 
@@ -560,9 +572,62 @@ async function crearProducto(){
     document.getElementById("stockMinimoProducto").value = "";
     document.getElementById("precioCiudadProducto").value = "";
     document.getElementById("precioFueraProducto").value = "";
+    document.getElementById("precioEspecialProducto").value = "";
 
     cargarProductos();
     cargarKPIs();
+}
+
+function abrirModalEditarProducto(id){
+
+    const producto = productosCache.find(
+        p => p.id === id
+    );
+
+    if(!producto) return;
+
+    productoEditandoId = id;
+
+    document.getElementById("codigoEditProducto").value = producto.codigo;
+    document.getElementById("nombreEditProducto").value = producto.nombre;
+    document.getElementById("stockMinimoEditProducto").value = producto.stock_minimo;
+    document.getElementById("precioCiudadEditProducto").value = producto.precio_ciudad;
+    document.getElementById("precioFueraEditProducto").value = producto.precio_fuera;
+    document.getElementById("precioEspecialEditProducto").value = producto.precio_especial;
+
+    document.getElementById("modalEditarProducto").style.display = "block";
+}
+
+function cerrarModalEditarProducto(){
+
+    document.getElementById("modalEditarProducto").style.display = "none";
+}
+
+async function guardarEdicionProducto(){
+
+    const codigo = document.getElementById("codigoEditProducto").value;
+    const nombre = document.getElementById("nombreEditProducto").value;
+    const stock_minimo = Number(document.getElementById("stockMinimoEditProducto").value) || 0;
+    const precio_ciudad = Number(document.getElementById("precioCiudadEditProducto").value) || 0;
+    const precio_fuera = Number(document.getElementById("precioFueraEditProducto").value) || 0;
+    const precio_especial = Number(document.getElementById("precioEspecialEditProducto").value) || 0;
+
+    if(!codigo || !nombre){
+        alert("Código y nombre son obligatorios");
+        return;
+    }
+
+    await fetch(
+        `${API}/productos/${productoEditandoId}`,
+        {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({codigo, nombre, stock_minimo, precio_ciudad, precio_fuera, precio_especial})
+        }
+    );
+
+    cerrarModalEditarProducto();
+    cargarProductos();
 }
 
 async function cargarMovimientos(){

@@ -87,6 +87,7 @@
             <select id="zonaCliente">
                 <option value="ciudad">Dentro de Bogotá</option>
                 <option value="fuera">Fuera de Bogotá</option>
+                <option value="especial">Cliente Especial</option>
             </select>
 
             <button onclick="crearCliente()">Crear Cliente</button>
@@ -121,13 +122,14 @@
             <input id="stockMinimoProducto" type="number" placeholder="Stock mínimo">
             <input id="precioCiudadProducto" type="number" placeholder="Precio dentro de Bogotá">
             <input id="precioFueraProducto" type="number" placeholder="Precio fuera de Bogotá">
+            <input id="precioEspecialProducto" type="number" placeholder="Precio Cliente Especial">
 
             <button onclick="crearProducto()">Crear Producto</button>
 
             <div class="scroll-box">
                 <table>
                     <thead>
-                        <tr><th>Código</th><th>Nombre</th><th>Stock</th><th>Stock Mínimo</th><th>Precio Ciudad</th><th>Precio Fuera</th></tr>
+                        <tr><th>Código</th><th>Nombre</th><th>Stock</th><th>Stock Mínimo</th><th>Precio Ciudad</th><th>Precio Fuera</th><th>Precio Especial</th><th>Acciones</th></tr>
                     </thead>
                     <tbody id="tablaProductos"></tbody>
                 </table>
@@ -239,12 +241,31 @@
             <select id="zonaEditCliente">
                 <option value="ciudad">Dentro de Bogotá</option>
                 <option value="fuera">Fuera de Bogotá</option>
+                <option value="especial">Cliente Especial</option>
             </select>
 
             <br><br>
 
             <button onclick="guardarEdicionCliente()">Guardar</button>
             <button onclick="cerrarModalEditarCliente()">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modalEditarProducto" class="modal">
+        <div class="modal-content">
+            <h2>Editar Producto</h2>
+
+            <input id="codigoEditProducto" placeholder="Código">
+            <input id="nombreEditProducto" placeholder="Nombre">
+            <input id="stockMinimoEditProducto" type="number" placeholder="Stock mínimo">
+            <input id="precioCiudadEditProducto" type="number" placeholder="Precio dentro de Bogotá">
+            <input id="precioFueraEditProducto" type="number" placeholder="Precio fuera de Bogotá">
+            <input id="precioEspecialEditProducto" type="number" placeholder="Precio Cliente Especial">
+
+            <br><br>
+
+            <button onclick="guardarEdicionProducto()">Guardar</button>
+            <button onclick="cerrarModalEditarProducto()">Cancelar</button>
         </div>
     </div>
 
