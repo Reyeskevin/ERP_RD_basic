@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Request, Depends
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from database.database import get_db
 from models.chat import Chat
@@ -33,10 +34,10 @@ async def telegram_webhook(
         TELEGRAM_CHAT_IDS_PERMITIDOS
         and str(chat_id) not in TELEGRAM_CHAT_IDS_PERMITIDOS
     ):
-        enviar_mensaje(chat_id, "No autorizado.")
+        await run_in_threadpool(enviar_mensaje, chat_id, "No autorizado.")
         return {"ok": True}
 
-    respuesta = preguntar_agente(texto, db)
+    respuesta = await run_in_threadpool(preguntar_agente, texto, db)
 
     nuevo_chat = Chat(
         usuario=f"telegram:{chat_id}",
@@ -47,6 +48,8 @@ async def telegram_webhook(
     db.add(nuevo_chat)
     db.commit()
 
-    enviar_mensaje(chat_id, formatear_respuesta(respuesta))
+    await run_in_threadpool(
+        enviar_mensaje, chat_id, formatear_respuesta(respuesta)
+    )
 
     return {"ok": True}
