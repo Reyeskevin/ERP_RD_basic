@@ -9,14 +9,18 @@ def _url(metodo):
 
 def enviar_mensaje(chat_id, texto):
 
-    respuesta = requests.post(
-        _url("sendMessage"),
-        json={
-            "chat_id": chat_id,
-            "text": texto[:4096]
-        },
-        timeout=10
-    )
+    try:
+        respuesta = requests.post(
+            _url("sendMessage"),
+            json={
+                "chat_id": chat_id,
+                "text": texto[:4096]
+            },
+            timeout=10
+        )
+    except requests.exceptions.RequestException as error:
+        print(f"[telegram] error de red enviando a {chat_id}: {error}")
+        return
 
     if respuesta.status_code != 200:
         print(

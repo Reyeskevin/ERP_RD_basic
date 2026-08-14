@@ -1,8 +1,6 @@
-from fastapi import APIRouter, Request, Depends
-from sqlalchemy.orm import Session
-from starlette.concurrency import run_in_threadpool
+from fastapi import APIRouter, Request, BackgroundTasks
 
-from database.database import get_db
+from database.database import SessionLocal
 from models.chat import Chat
 from config import TELEGRAM_CHAT_IDS_PERMITIDOS
 from services.agente_service import preguntar_agente
@@ -10,14 +8,49 @@ from services.telegram_service import enviar_mensaje, formatear_respuesta
 
 router = APIRouter()
 
+# updates ya procesados, para no repetir trabajo si Telegram reenvia
+# el mismo update_id (ej. porque la respuesta anterior tardo demasiado)
+_updates_procesados = set()
+
+
+def _procesar_mensaje(chat_id, texto):
+
+    if (
+        TELEGRAM_CHAT_IDS_PERMITIDOS
+        and str(chat_id) not in TELEGRAM_CHAT_IDS_PERMITIDOS
+    ):
+        enviar_mensaje(chat_id, "No autorizado.")
+        return
+
+    db = SessionLocal()
+
+    try:
+        respuesta = preguntar_agente(texto, db)
+
+        nuevo_chat = Chat(
+            usuario=f"telegram:{chat_id}",
+            pregunta=texto,
+            respuesta=str(respuesta)
+        )
+
+        db.add(nuevo_chat)
+        db.commit()
+
+        enviar_mensaje(chat_id, formatear_respuesta(respuesta))
+
+    finally:
+        db.close()
+
 
 @router.post("/telegram/webhook")
 async def telegram_webhook(
     request: Request,
-    db: Session = Depends(get_db)
+    background_tasks: BackgroundTasks
 ):
 
     update = await request.json()
+
+    update_id = update.get("update_id")
 
     mensaje = update.get("message")
 
@@ -30,26 +63,14 @@ async def telegram_webhook(
     if not texto:
         return {"ok": True}
 
-    if (
-        TELEGRAM_CHAT_IDS_PERMITIDOS
-        and str(chat_id) not in TELEGRAM_CHAT_IDS_PERMITIDOS
-    ):
-        await run_in_threadpool(enviar_mensaje, chat_id, "No autorizado.")
+    if update_id in _updates_procesados:
         return {"ok": True}
 
-    respuesta = await run_in_threadpool(preguntar_agente, texto, db)
+    _updates_procesados.add(update_id)
 
-    nuevo_chat = Chat(
-        usuario=f"telegram:{chat_id}",
-        pregunta=texto,
-        respuesta=str(respuesta)
-    )
-
-    db.add(nuevo_chat)
-    db.commit()
-
-    await run_in_threadpool(
-        enviar_mensaje, chat_id, formatear_respuesta(respuesta)
-    )
+    # Se responde a Telegram de inmediato; el procesamiento (que puede
+    # tardar por la IA local) sigue en segundo plano para que Telegram
+    # no reintente el mismo mensaje por demora en la respuesta.
+    background_tasks.add_task(_procesar_mensaje, chat_id, texto)
 
     return {"ok": True}
