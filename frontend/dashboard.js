@@ -577,13 +577,27 @@ async function cargarProductos(){
         `;
     });
 
-    const opcionesProducto = productos.map(
-        p => `<option value="${p.id}">${p.codigo} — ${p.nombre}</option>`
-    ).join("");
+    const datalistProductos = document.getElementById("listaProductos");
 
-    const selectMovimiento = document.getElementById("productoMovimiento");
+    if(datalistProductos){
+        datalistProductos.innerHTML = productos.map(
+            p => `<option value="${etiquetaProducto(p)}"></option>`
+        ).join("");
+    }
+}
 
-    if(selectMovimiento) selectMovimiento.innerHTML = opcionesProducto;
+function etiquetaProducto(producto){
+
+    return `${producto.codigo} — ${producto.nombre}`;
+}
+
+function buscarProductoPorEtiqueta(texto){
+
+    const textoNormalizado = texto.trim();
+
+    return productosCache.find(
+        p => etiquetaProducto(p).trim() === textoNormalizado
+    );
 }
 
 async function crearProducto(){
@@ -709,7 +723,7 @@ async function cargarMovimientos(){
 
 async function registrarMovimiento(){
 
-    const producto_id = Number(
+    const producto = buscarProductoPorEtiqueta(
         document.getElementById("productoMovimiento").value
     );
 
@@ -719,10 +733,12 @@ async function registrarMovimiento(){
         document.getElementById("cantidadMovimiento").value
     );
 
-    if(!producto_id || !cantidad){
-        alert("Selecciona un producto y una cantidad válida");
+    if(!producto || !cantidad){
+        alert("Busca y selecciona un producto de la lista, e ingresa una cantidad válida");
         return;
     }
+
+    const producto_id = producto.id;
 
     const respuesta = await fetch(
         `${API}/movimientos`,
@@ -740,6 +756,7 @@ async function registrarMovimiento(){
         return;
     }
 
+    document.getElementById("productoMovimiento").value = "";
     document.getElementById("cantidadMovimiento").value = "";
 
     cargarMovimientos();
@@ -764,16 +781,12 @@ function cerrarModalPedido(){
 
 function agregarLineaPedido(){
 
-    const opciones = productosCache.map(
-        p => `<option value="${p.id}">${p.codigo} — ${p.nombre}</option>`
-    ).join("");
-
     const fila = document.createElement("div");
 
     fila.className = "linea-pedido";
 
     fila.innerHTML = `
-        <select class="producto-linea">${opciones}</select>
+        <input type="text" class="producto-linea" list="listaProductos" placeholder="Buscar producto por nombre o código" autocomplete="off">
         <input type="number" class="cantidad-linea" placeholder="Cantidad" min="1">
         <button type="button" onclick="this.parentElement.remove()">Quitar</button>
     `;
@@ -797,21 +810,35 @@ async function guardarPedido(){
     );
 
     const productos = [];
+    const textoSinProducto = [];
 
     filas.forEach(fila => {
 
-        const producto_id = Number(
-            fila.querySelector(".producto-linea").value
-        );
+        const textoProducto = fila.querySelector(".producto-linea").value;
+
+        const producto = buscarProductoPorEtiqueta(textoProducto);
 
         const cantidad = Number(
             fila.querySelector(".cantidad-linea").value
         );
 
-        if(producto_id && cantidad > 0){
-            productos.push({producto_id, cantidad});
+        if(textoProducto.trim() && !producto){
+            textoSinProducto.push(textoProducto);
+            return;
+        }
+
+        if(producto && cantidad > 0){
+            productos.push({producto_id: producto.id, cantidad});
         }
     });
+
+    if(textoSinProducto.length > 0){
+        alert(
+            "Selecciona un producto válido de la lista para: " +
+            textoSinProducto.join(", ")
+        );
+        return;
+    }
 
     if(productos.length === 0){
         alert("Agrega al menos un producto con cantidad válida");

@@ -139,7 +139,7 @@
         <div class="card">
             <h2>Entradas / Salidas de Inventario</h2>
 
-            <select id="productoMovimiento"></select>
+            <input id="productoMovimiento" list="listaProductos" placeholder="Buscar producto por nombre o código" autocomplete="off">
             <select id="tipoMovimiento">
                 <option value="entrada">Entrada</option>
                 <option value="salida">Salida</option>
@@ -199,6 +199,8 @@
         </div>
 
     </div>
+
+    <datalist id="listaProductos"></datalist>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="dashboard.js"></script>
