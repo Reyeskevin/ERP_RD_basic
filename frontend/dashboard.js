@@ -584,6 +584,10 @@ async function cargarProductos(){
             p => `<option value="${etiquetaProducto(p)}"></option>`
         ).join("");
     }
+
+    if(document.getElementById("buscarProductoInventario")){
+        consultarInventarioProducto();
+    }
 }
 
 function etiquetaProducto(producto){
@@ -598,6 +602,38 @@ function buscarProductoPorEtiqueta(texto){
     return productosCache.find(
         p => etiquetaProducto(p).trim() === textoNormalizado
     );
+}
+
+function consultarInventarioProducto(){
+
+    const texto = document.getElementById("buscarProductoInventario").value;
+
+    const resultado = document.getElementById("resultadoConsultaInventario");
+
+    if(!texto.trim()){
+        resultado.innerHTML = "";
+        return;
+    }
+
+    const producto = buscarProductoPorEtiqueta(texto);
+
+    if(!producto){
+        resultado.innerHTML = "<p>Producto no encontrado</p>";
+        return;
+    }
+
+    const critico = producto.stock <= producto.stock_minimo;
+
+    resultado.innerHTML = `
+        <p><strong>${producto.nombre}</strong> (${producto.codigo})</p>
+        <p>
+            Stock disponible:
+            <span style="color:${critico ? 'red' : 'inherit'}; font-weight:bold;">
+                ${producto.stock}
+            </span>
+        </p>
+        <p>Stock mínimo: ${producto.stock_minimo}</p>
+    `;
 }
 
 async function crearProducto(){
