@@ -1,7 +1,9 @@
-import re
-
 from models.cliente import Cliente
-from models.producto import Producto
+
+from services.producto_matcher import (
+    extraer_items,
+    buscar_producto_individual as _buscar_producto_individual,
+)
 
 
 def buscar_cliente(db, texto):
@@ -29,62 +31,21 @@ def buscar_cliente(db, texto):
 
 
 def buscar_productos(db, texto):
-    SINONIMOS = {
-        "camisetas": "camiseta",
-        "blusas": "blusa tiras",
-        "blusa": "blusa tiras"
-    }
-    for alias, real in SINONIMOS.items():
-        texto = texto.replace(alias, real)
-    productos_encontrados = []
 
-    productos_db = db.query(Producto).all()
+    items = extraer_items(db, texto)
 
-    texto = texto.lower()
-
-    for producto in productos_db:
-
-        nombre = producto.nombre.lower()
-
-        patron = (
-            rf"(\d+)\s+"
-            rf"{re.escape(nombre)}s?"
-        )
-
-        coincidencias = re.findall(
-            patron,
-            texto
-        )
-
-        for cantidad in coincidencias:
-
-            productos_encontrados.append({
-                "producto_id": producto.id,
-                "cantidad": int(cantidad)
-            })
-
-    return productos_encontrados
+    return [
+        {
+            "producto_id": item["producto"].id,
+            "cantidad": item["cantidad"],
+        }
+        for item in items
+    ]
 
 
 def buscar_producto_individual(db, texto):
 
-    texto = texto.lower()
-
-    productos = db.query(Producto).all()
-
-    for producto in productos:
-
-        nombre = producto.nombre.lower()
-
-        palabras = nombre.split()
-
-        if any(
-            palabra in texto
-            for palabra in palabras
-        ):
-            return producto
-
-    return None
+    return _buscar_producto_individual(db, texto)
 
 
 def buscar_cliente_por_nombre(

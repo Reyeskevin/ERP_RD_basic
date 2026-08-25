@@ -2,13 +2,13 @@ import re
 from datetime import datetime
 
 from models.cliente import Cliente
-from models.producto import Producto
 from models.pedido import Pedido
 from models.detalle_pedido import DetallePedido
 
 from services.memoria_service import guardar_memoria_pedido
 from services.abono_service import registrar_abono
 from services.precio_service import precio_para_zona
+from services.producto_matcher import extraer_items
 
 
 def procesar_pedido_chat(
@@ -34,28 +34,16 @@ def procesar_pedido_chat(
             "Cliente no encontrado"
         }
 
-    productos = db.query(Producto).all()
+    encontrados = extraer_items(db, texto)
 
     items = []
 
     total = 0
 
-    for producto in productos:
+    for encontrado in encontrados:
 
-        patron = (
-            rf"(\d+)\s+"
-            rf"{re.escape(producto.nombre.lower())}"
-        )
-
-        match = re.search(
-            patron,
-            texto.lower()
-        )
-
-        if not match:
-            continue
-
-        cantidad = int(match.group(1))
+        producto = encontrado["producto"]
+        cantidad = encontrado["cantidad"]
 
         if cantidad > producto.stock:
 

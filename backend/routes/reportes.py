@@ -43,11 +43,13 @@ def reporte_stock(
 
 
 @router.get("/reportes/excel")
-def reporte_excel():
+def reporte_excel(
+    db: Session = Depends(get_db)
+):
 
     ruta = str(REPORTES_DIR / "reporte_comercial.xlsx")
 
-    generar_reporte_excel(ruta)
+    generar_reporte_excel(ruta, db)
 
     return {
         "archivo": ruta,

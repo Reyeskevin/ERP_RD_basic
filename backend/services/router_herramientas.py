@@ -1,5 +1,4 @@
 import json
-import re
 
 from models.cliente import Cliente
 from models.producto import Producto
@@ -14,6 +13,7 @@ from services.lookup_chat_service import (
     buscar_productos,
     buscar_producto_individual
 )
+from services.producto_matcher import extraer_items
 from services.memoria_service import ultimo_pedido_real
 from services.inventario_chat_service import (
     consultar_stock,
@@ -85,6 +85,10 @@ def _handle_general(db, texto, pregunta):
         or "cuantas hay" in texto
         or "cuanto queda" in texto
         or "cuantas quedan" in texto
+        or "cuantas" in texto
+        or "cuanto hay" in texto
+        or "cuantos hay" in texto
+        or "cuantos quedan" in texto
     ):
 
         producto = buscar_producto_individual(db, texto)
@@ -362,23 +366,16 @@ def procesar_cotizacion_chat(db, texto):
     if not cliente:
         return {"error": "Cliente no encontrado"}
 
-    productos = db.query(Producto).all()
+    items = extraer_items(db, texto)
 
-    for producto in productos:
+    if not items:
+        return {"error": "Producto no encontrado"}
 
-        patron = rf"(\d+)\s+{producto.nombre.lower()}"
+    item = items[0]
 
-        match = re.search(patron, texto.lower())
-
-        if match:
-
-            cantidad = int(match.group(1))
-
-            return crear_cotizacion(
-                db,
-                cliente.id,
-                producto.id,
-                cantidad
-            )
-
-    return {"error": "Producto no encontrado"}
+    return crear_cotizacion(
+        db,
+        cliente.id,
+        item["producto"].id,
+        item["cantidad"]
+    )
