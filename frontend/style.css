@@ -124,6 +124,11 @@ input, select {
     font-size: 14px;
 }
 
+#productoMovimiento {
+    width: 480px;
+    max-width: 100%;
+}
+
 button {
     padding: 8px 14px;
     margin: 4px 4px 4px 0;
