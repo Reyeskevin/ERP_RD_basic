@@ -17,6 +17,7 @@ CATEGORIAS = [
     ("Buso C/O", 5000, 5999),
     ("Buso C/V", 6000, 6999),
     ("Bicicletero Escolar", 2000, 2999),
+    ("Atletica", 7000, 7999),
     ("Bicicletero Licra", 8000, 8999),
     ("Biker Licra", 9000, 9999),
     ("Sudadera", 10000, 10999),

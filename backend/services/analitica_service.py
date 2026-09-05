@@ -4,11 +4,14 @@ from models.detalle_pedido import DetallePedido
 from models.producto import Producto
 from models.cliente import Cliente
 from models.chat import Chat
-from datetime import datetime
+from datetime import datetime, timedelta
 from sqlalchemy import func
 from models.abono import Abono
 
 import requests
+
+_CACHE_INTELIGENCIA = {"datos": None, "expira": datetime.min}
+_INTELIGENCIA_TTL = timedelta(minutes=5)
 
 def resumen_negocio(db):
 
@@ -555,6 +558,14 @@ def resumen_ejecutivo(db):
 
 def inteligencia_comercial(db):
 
+    ahora = datetime.now()
+
+    if (
+        _CACHE_INTELIGENCIA["datos"] is not None
+        and ahora < _CACHE_INTELIGENCIA["expira"]
+    ):
+        return _CACHE_INTELIGENCIA["datos"]
+
     resumen = resumen_negocio(db)
 
     ventas = ventas_mes(db)
@@ -570,7 +581,7 @@ def inteligencia_comercial(db):
         alertas
     )
 
-    return {
+    resultado = {
 
         "estado":"ESTABLE",
 
@@ -582,6 +593,11 @@ def inteligencia_comercial(db):
 
         "resumen":texto
     }
+
+    _CACHE_INTELIGENCIA["datos"] = resultado
+    _CACHE_INTELIGENCIA["expira"] = ahora + _INTELIGENCIA_TTL
+
+    return resultado
 
 def generar_resumen_ia(
     resumen,

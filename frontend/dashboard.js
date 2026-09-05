@@ -1293,10 +1293,14 @@ setInterval(() => {
     cargarTimeline();
     cargarTopDeudores();
     cargarAlertasNegocio();
-    cargarInteligencia();
-    
-
-
 
 }, 10000);
+
+// El resumen de IA es costoso (llama al modelo local) y el backend
+// lo cachea por 5 minutos, asi que no tiene sentido pedirlo cada 10s.
+setInterval(() => {
+
+    cargarInteligencia();
+
+}, 300000);
 
