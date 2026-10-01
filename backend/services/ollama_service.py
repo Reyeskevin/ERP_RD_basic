@@ -1,9 +1,16 @@
 import requests
 
-from config import OLLAMA_URL, OLLAMA_MODEL
+from config import OLLAMA_URL, OLLAMA_MODEL, IA_HABILITADA
+
+MENSAJE_IA_DESHABILITADA = (
+    "La IA está deshabilitada temporalmente para mejorar el rendimiento."
+)
 
 
 def preguntar_ia(prompt):
+
+    if not IA_HABILITADA:
+        return MENSAJE_IA_DESHABILITADA
 
     try:
         respuesta = requests.post(

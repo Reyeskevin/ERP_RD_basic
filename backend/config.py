@@ -12,6 +12,12 @@ OLLAMA_MODEL = os.environ.get(
     "qwen3:4b"
 )
 
+# Interruptor temporal: con IA_HABILITADA=0 (por defecto) no se consulta a
+# Ollama, para no cargar el equipo. Exportar IA_HABILITADA=1 para reactivarla.
+IA_HABILITADA = os.environ.get("IA_HABILITADA", "0").strip().lower() in (
+    "1", "true", "si", "sí", "on"
+)
+
 FACTURAS_DIR = BASE_DIR / "facturas"
 REMISIONES_DIR = BASE_DIR / "remisiones"
 REPORTES_DIR = BASE_DIR / "reportes"
