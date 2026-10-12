@@ -7,6 +7,8 @@ let productoEditandoId = null;
 let productosCache = [];
 let clientesCache = [];
 
+const LIMITE_MOVIMIENTOS = 300;
+
 async function cargarGraficoProductos() {
 
     const response =
@@ -156,13 +158,11 @@ async function cargarPedidosRecientes(){
             "pedidosRecientes"
         );
 
-    contenedor.innerHTML = "";
-
-    pedidos.forEach(p => {
+    contenedor.innerHTML = pedidos.map(p => {
 
         const anulado = p.estado === "ANULADO";
 
-        contenedor.innerHTML += `
+        return `
         <div>
             <strong>Pedido #${p.pedido}</strong>
 
@@ -214,7 +214,7 @@ async function cargarPedidosRecientes(){
             <hr>
         </div>
         `;
-    });
+    }).join("");
 }
 
 async function anularPedido(idPedido){
@@ -315,11 +315,9 @@ async function cargarFacturas(){
             "listaFacturas"
         );
 
-    contenedor.innerHTML = "";
+    contenedor.innerHTML = facturas.map(f => {
 
-    facturas.forEach(f => {
-
-        contenedor.innerHTML += `
+        return `
             <div>
 
                 ${f.nombre}
@@ -339,7 +337,7 @@ async function cargarFacturas(){
 
             </div>
         `;
-    });
+    }).join("");
 }
 
 async function exportarExcel(){
@@ -424,11 +422,9 @@ async function cargarClientes(){
             "listaClientes"
         );
 
-    contenedor.innerHTML = "";
+    contenedor.innerHTML = clientes.map(c => {
 
-    clientes.forEach(c => {
-
-        contenedor.innerHTML += `
+        return `
             <tr>
                 <td>${c.nombre}</td>
                 <td>${c.telefono}</td>
@@ -447,7 +443,7 @@ async function cargarClientes(){
                 </td>
             </tr>
         `;
-    });
+    }).join("");
 
     const opcionesCliente = clientes.map(
         c => `<option value="${c.id}">${c.nombre}</option>`
@@ -553,13 +549,11 @@ async function cargarProductos(){
 
     const tabla = document.getElementById("tablaProductos");
 
-    tabla.innerHTML = "";
-
-    productos.forEach(p => {
+    tabla.innerHTML = productos.map(p => {
 
         const critico = p.stock <= p.stock_minimo;
 
-        tabla.innerHTML += `
+        return `
             <tr>
                 <td>${p.codigo}</td>
                 <td>${p.nombre}</td>
@@ -575,7 +569,7 @@ async function cargarProductos(){
                 </td>
             </tr>
         `;
-    });
+    }).join("");
 
     const datalistProductos = document.getElementById("listaProductos");
 
@@ -726,25 +720,24 @@ async function guardarEdicionProducto(){
 
 async function cargarMovimientos(){
 
+    // Solo los más recientes: pintar miles de filas bloqueaba el navegador.
     const movimientos = await fetch(
-        `${API}/movimientos`
+        `${API}/movimientos?limite=${LIMITE_MOVIMIENTOS}`
     ).then(r => r.json());
 
-    movimientos.sort((a, b) => b.id - a.id);
+    const productosPorId = new Map(
+        productosCache.map(p => [p.id, p])
+    );
 
     const tabla = document.getElementById("tablaMovimientos");
 
-    tabla.innerHTML = "";
+    tabla.innerHTML = movimientos.map(m => {
 
-    movimientos.forEach(m => {
-
-        const producto = productosCache.find(
-            p => p.id === m.producto_id
-        );
+        const producto = productosPorId.get(m.producto_id);
 
         const nombreProducto = producto ? producto.nombre : "—";
 
-        tabla.innerHTML += `
+        return `
             <tr>
                 <td>${m.fecha}</td>
                 <td>${nombreProducto}</td>
@@ -754,7 +747,7 @@ async function cargarMovimientos(){
                 <td>${m.cantidad}</td>
             </tr>
         `;
-    });
+    }).join("");
 }
 
 async function registrarMovimiento(){
@@ -980,11 +973,9 @@ async function cargarTimeline(){
             "timelineIA"
         );
 
-    contenedor.innerHTML = "";
+    contenedor.innerHTML = eventos.map(e => {
 
-    eventos.forEach(e => {
-
-        contenedor.innerHTML += `
+        return `
             <div>
 
                 <strong>
@@ -1004,7 +995,7 @@ async function cargarTimeline(){
 
             </div>
         `;
-    });
+    }).join("");
 }
 
 async function abonarPedido(
@@ -1157,11 +1148,9 @@ async function cargarTopDeudores(){
             "topDeudores"
         );
 
-    contenedor.innerHTML = "";
+    contenedor.innerHTML = datos.map(d => {
 
-    datos.forEach(d => {
-
-        contenedor.innerHTML += `
+        return `
             <div>
 
                 <strong>
@@ -1176,7 +1165,7 @@ async function cargarTopDeudores(){
 
             </div>
         `;
-    });
+    }).join("");
 }
 
 async function cargarAlertasNegocio(){
@@ -1190,14 +1179,12 @@ async function cargarAlertasNegocio(){
             "alertasNegocio"
         );
 
-    contenedor.innerHTML = "";
+    contenedor.innerHTML = datos.map(a => {
 
-    datos.forEach(a => {
-
-        contenedor.innerHTML += `
+        return `
             <p>⚠ ${a}</p>
         `;
-    });
+    }).join("");
 }
 
 async function cargarInteligencia(){
@@ -1284,17 +1271,34 @@ Promise.all([
     cargarMovimientos();
 });
 
-setInterval(() => {
+// No refrescar con la pestaña oculta ni encimar una ronda sobre otra
+// que aún no termina (si el equipo va lento, las peticiones se acumulaban).
+let refrescoEnCurso = false;
 
-    cargarKPIs();
-    cargarAlertas();
-    cargarPedidosRecientes();
-    cargarFacturas();
-    cargarTimeline();
-    cargarTopDeudores();
-    cargarAlertasNegocio();
+async function refrescarPanel(){
 
-}, 10000);
+    if(document.hidden || refrescoEnCurso) return;
+
+    refrescoEnCurso = true;
+
+    try {
+        await Promise.allSettled([
+            cargarKPIs(),
+            cargarAlertas(),
+            cargarPedidosRecientes(),
+            cargarFacturas(),
+            cargarTimeline(),
+            cargarTopDeudores(),
+            cargarAlertasNegocio()
+        ]);
+    } finally {
+        refrescoEnCurso = false;
+    }
+}
+
+setInterval(refrescarPanel, 10000);
+
+document.addEventListener("visibilitychange", refrescarPanel);
 
 // El resumen de IA es costoso (llama al modelo local) y el backend
 // lo cachea por 5 minutos, asi que no tiene sentido pedirlo cada 10s.

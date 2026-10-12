@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from database.database import get_db
@@ -23,6 +25,7 @@ def crear_movimiento(
 
 @router.get("/movimientos")
 def obtener_movimientos(
+    limite: Optional[int] = Query(None, ge=1),
     db: Session = Depends(get_db)
 ):
-    return listar_movimientos(db)
+    return listar_movimientos(db, limite)

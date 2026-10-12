@@ -42,5 +42,10 @@ def registrar_movimiento(db, datos):
     }
 
 
-def listar_movimientos(db):
-    return db.query(Movimiento).all()
+def listar_movimientos(db, limite=None):
+    consulta = db.query(Movimiento).order_by(Movimiento.id.desc())
+
+    if limite:
+        consulta = consulta.limit(limite)
+
+    return consulta.all()
