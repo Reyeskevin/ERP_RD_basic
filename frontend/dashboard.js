@@ -147,6 +147,8 @@ async function cargarAlertas(){
             </p>
         `).join("");
 }
+let pedidosPorId = {};
+
 async function cargarPedidosRecientes(){
 
     const pedidos = await fetch(
@@ -157,6 +159,9 @@ async function cargarPedidosRecientes(){
         document.getElementById(
             "pedidosRecientes"
         );
+
+    pedidosPorId = {};
+    pedidos.forEach(p => { pedidosPorId[p.pedido] = p; });
 
     contenedor.innerHTML = pedidos.map(p => {
 
@@ -188,8 +193,8 @@ async function cargarPedidosRecientes(){
             <br><br>
 
             ${anulado ? "" : `
-            <button onclick="facturarPedido(${p.pedido})">
-                Facturar
+            <button onclick="abrirModalRemision(${p.pedido})">
+                ${p.numero_remision ? `Remisión ${p.numero_remision}` : "Remisión"}
             </button>
             <button onclick="entregarPedido(${p.pedido})">
                 Entregar
@@ -273,60 +278,118 @@ function colorEstado(estado){
     return "gray";
 }
 
-async function facturarPedido(idPedido){
+let pedidoRemision = null;
+
+function abrirModalRemision(idPedido){
+
+    const pedido = pedidosPorId[idPedido];
+
+    pedidoRemision = pedido.pedido;
+
+    document.getElementById("tituloRemision").innerText =
+        pedido.numero_remision
+            ? `Remisión ${pedido.numero_remision}`
+            : "Generar Remisión";
+
+    document.getElementById("pedidoRemision").innerText =
+        `Pedido #${pedido.pedido} — ${pedido.cliente}`;
+
+    document.getElementById("descuentoRemision").value =
+        pedido.descuento || 0;
+
+    document.getElementById("tipoDescuentoRemision").value = "valor";
+
+    document.getElementById("observacionesRemision").value =
+        pedido.observaciones || "";
+
+    document.getElementById("modalRemision").style.display = "block";
+}
+
+function cerrarModalRemision(){
+
+    document.getElementById("modalRemision").style.display = "none";
+}
+
+async function guardarRemision(){
+
+    const descuento =
+        Number(document.getElementById("descuentoRemision").value) || 0;
+
+    const tipo_descuento =
+        document.getElementById("tipoDescuentoRemision").value;
+
+    const observaciones =
+        document.getElementById("observacionesRemision").value;
 
     try{
 
         const respuesta = await fetch(
-            `${API}/factura/${idPedido}`
+            `${API}/remision/${pedidoRemision}`,
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({descuento, tipo_descuento, observaciones})
+            }
         );
 
         const data = await respuesta.json();
 
-        const nombreArchivo =
-            data.archivo.split("/").pop();
+        if(data.error){
+            alert(data.error);
+            return;
+        }
 
-        const urlPdf =
-            `${API}/facturas_pdf/${nombreArchivo}`;
+        cerrarModalRemision();
 
         window.open(
-            urlPdf,
+            `${API}/remisiones_pdf/${data.nombre_archivo}`,
             "_blank"
         );
+
+        cargarRemisiones();
+        cargarPedidosRecientes();
+        cargarClientes();
+        cargarKPIs();
 
     }catch(error){
 
         console.error(error);
 
         alert(
-            "Error generando factura"
+            "Error generando la remisión"
         );
     }
 }
 
-async function cargarFacturas(){
+async function cargarRemisiones(){
 
-    const facturas = await fetch(
-        `${API}/facturas`
+    const remisiones = await fetch(
+        `${API}/remisiones`
     ).then(r => r.json());
 
     const contenedor =
         document.getElementById(
-            "listaFacturas"
+            "listaRemisiones"
         );
 
-    contenedor.innerHTML = facturas.map(f => {
+    contenedor.innerHTML = remisiones.map(r => {
 
         return `
             <div>
 
-                ${f.nombre}
+                <strong>Remisión ${r.numero}</strong>
+                — Pedido #${r.pedido_id}
+
+                <br>
+
+                ${r.cliente} · ${r.fecha}
+                · $${r.total.toLocaleString()}
 
                 <br>
 
                 <button
                     onclick="window.open(
-                        '${API}/facturas_pdf/${f.nombre}',
+                        '${API}/remisiones_pdf/${r.nombre_archivo}',
                         '_blank'
                     )"
                 >
@@ -429,6 +492,7 @@ async function cargarClientes(){
                 <td>${c.nombre}</td>
                 <td>${c.telefono}</td>
                 <td>${c.direccion}</td>
+                <td>${c.ciudad || ""}</td>
                 <td>${zonaLabel(c.zona)}</td>
                 <td>${c.pedidos}</td>
                 <td>$${c.compras.toLocaleString()}</td>
@@ -467,6 +531,7 @@ function abrirModalEditarCliente(id){
     document.getElementById("nombreEditCliente").value = cliente.nombre;
     document.getElementById("telefonoEditCliente").value = cliente.telefono;
     document.getElementById("direccionEditCliente").value = cliente.direccion;
+    document.getElementById("ciudadEditCliente").value = cliente.ciudad || "";
     document.getElementById("zonaEditCliente").value = cliente.zona || "ciudad";
 
     document.getElementById("modalEditarCliente").style.display = "block";
@@ -482,6 +547,7 @@ async function guardarEdicionCliente(){
     const nombre = document.getElementById("nombreEditCliente").value;
     const telefono = document.getElementById("telefonoEditCliente").value;
     const direccion = document.getElementById("direccionEditCliente").value;
+    const ciudad = document.getElementById("ciudadEditCliente").value;
     const zona = document.getElementById("zonaEditCliente").value;
 
     await fetch(
@@ -489,7 +555,7 @@ async function guardarEdicionCliente(){
         {
             method: "PUT",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({nombre, telefono, direccion, zona})
+            body: JSON.stringify({nombre, telefono, direccion, ciudad, zona})
         }
     );
 
@@ -924,6 +990,11 @@ async function crearCliente(){
             "direccionCliente"
         ).value;
 
+    const ciudad =
+        document.getElementById(
+            "ciudadCliente"
+        ).value;
+
     const zona =
         document.getElementById(
             "zonaCliente"
@@ -943,6 +1014,7 @@ async function crearCliente(){
                 nombre,
                 telefono,
                 direccion,
+                ciudad,
                 zona
             })
         }
@@ -1250,7 +1322,7 @@ async function preguntarAgente(){
     `;
     cargarKPIs();
     cargarPedidosRecientes();
-    cargarFacturas();
+    cargarRemisiones();
 }
 
 cargarKPIs();
@@ -1258,7 +1330,7 @@ cargarGraficoProductos();
 cargarGraficoClientes();
 cargarAlertas();
 cargarPedidosRecientes();
-cargarFacturas();
+cargarRemisiones();
 cargarTimeline();
 cargarTopDeudores();
 cargarAlertasNegocio();
@@ -1286,7 +1358,7 @@ async function refrescarPanel(){
             cargarKPIs(),
             cargarAlertas(),
             cargarPedidosRecientes(),
-            cargarFacturas(),
+            cargarRemisiones(),
             cargarTimeline(),
             cargarTopDeudores(),
             cargarAlertasNegocio()

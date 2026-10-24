@@ -72,8 +72,8 @@
         </div>
 
         <div class="card">
-            <h2>Facturas Generadas</h2>
-            <div id="listaFacturas" class="scroll-box"></div>
+            <h2>Remisiones Generadas</h2>
+            <div id="listaRemisiones" class="scroll-box"></div>
         </div>
 
         <h2 class="section-header">Clientes</h2>
@@ -84,6 +84,7 @@
             <input id="nombreCliente" placeholder="Nombre">
             <input id="telefonoCliente" placeholder="Teléfono">
             <input id="direccionCliente" placeholder="Dirección">
+            <input id="ciudadCliente" placeholder="Ciudad">
             <select id="zonaCliente">
                 <option value="ciudad">Dentro de Bogotá</option>
                 <option value="fuera">Fuera de Bogotá</option>
@@ -99,6 +100,7 @@
                             <th>Nombre</th>
                             <th>Teléfono</th>
                             <th>Dirección</th>
+                            <th>Ciudad</th>
                             <th>Zona</th>
                             <th>Pedidos</th>
                             <th>Compras</th>
@@ -230,6 +232,31 @@
         </div>
     </div>
 
+    <div id="modalRemision" class="modal">
+        <div class="modal-content">
+            <h2 id="tituloRemision">Generar Remisión</h2>
+
+            <p id="pedidoRemision"></p>
+
+            <label for="descuentoRemision">Descuento</label>
+            <div class="fila-descuento">
+                <input id="descuentoRemision" type="number" min="0" value="0">
+                <select id="tipoDescuentoRemision">
+                    <option value="valor">$</option>
+                    <option value="porcentaje">%</option>
+                </select>
+            </div>
+
+            <label for="observacionesRemision">Observaciones</label>
+            <textarea id="observacionesRemision" rows="3" maxlength="300"></textarea>
+
+            <br><br>
+
+            <button onclick="guardarRemision()">Generar</button>
+            <button onclick="cerrarModalRemision()">Cancelar</button>
+        </div>
+    </div>
+
     <div id="modalEstadoCuenta" class="modal">
         <div class="modal-content">
             <h2>Estado de Cuenta</h2>
@@ -249,6 +276,7 @@
             <input id="nombreEditCliente" placeholder="Nombre">
             <input id="telefonoEditCliente" placeholder="Teléfono">
             <input id="direccionEditCliente" placeholder="Dirección">
+            <input id="ciudadEditCliente" placeholder="Ciudad">
             <select id="zonaEditCliente">
                 <option value="ciudad">Dentro de Bogotá</option>
                 <option value="fuera">Fuera de Bogotá</option>

@@ -8,6 +8,7 @@ def crear_cliente(db, datos):
         nombre=datos.nombre,
         telefono=datos.telefono,
         direccion=datos.direccion,
+        ciudad=datos.ciudad,
         zona=datos.zona
     )
 
@@ -57,6 +58,7 @@ def listar_clientes(db):
             "nombre": cliente.nombre,
             "telefono": cliente.telefono,
             "direccion": cliente.direccion,
+            "ciudad": cliente.ciudad or "",
             "zona": cliente.zona,
             "pedidos": len(pedidos_validos),
             "compras": total_compras,
@@ -141,6 +143,7 @@ def actualizar_cliente(db, cliente_id, datos):
     cliente.nombre = datos.nombre
     cliente.telefono = datos.telefono
     cliente.direccion = datos.direccion
+    cliente.ciudad = datos.ciudad
     cliente.zona = datos.zona
 
     db.commit()

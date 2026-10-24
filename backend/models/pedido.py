@@ -14,3 +14,13 @@ class Pedido(Base):
 
     total = Column(Float)
 
+    # Datos de la remision: el descuento (en pesos) ya esta restado de
+    # "total"; numero_remision es el consecutivo propio (desde 458).
+    descuento = Column(Float, default=0)
+
+    observaciones = Column(String)
+
+    numero_remision = Column(Integer, unique=True)
+
+    fecha_remision = Column(String)
+

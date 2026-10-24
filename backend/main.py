@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from database.database import engine, Base
+from database.database import engine, Base, asegurar_columnas
 from fastapi.staticfiles import StaticFiles
 
-from config import FACTURAS_DIR, REPORTES_DIR
+from config import REMISIONES_DIR, REPORTES_DIR
 
 import models.producto
 import models.cliente
@@ -20,7 +20,6 @@ from routes.movimientos import router as movimientos_router
 from routes.pedidos import router as pedidos_router
 from routes.remisiones import router as remisiones_router
 from routes.reportes import router as reportes_router
-from routes.facturas import router as facturas_router
 from routes.analiticas import router as analiticas_router
 from routes.agente import router as agente_router
 from routes.abonos import router as abonos_router
@@ -40,12 +39,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+REMISIONES_DIR.mkdir(parents=True, exist_ok=True)
+
 app.mount(
-    "/facturas_pdf",
+    "/remisiones_pdf",
     StaticFiles(
-        directory=str(FACTURAS_DIR)
+        directory=str(REMISIONES_DIR)
     ),
-    name="facturas_pdf"
+    name="remisiones_pdf"
 )
 
 app.mount(
@@ -57,6 +58,7 @@ app.mount(
 )
 
 Base.metadata.create_all(bind=engine)
+asegurar_columnas()
 
 app.include_router(abonos_router)
 app.include_router(cotizacion_router)
@@ -66,7 +68,6 @@ app.include_router(movimientos_router)
 app.include_router(pedidos_router)
 app.include_router(remisiones_router)
 app.include_router(reportes_router)
-app.include_router(facturas_router)
 app.include_router(analiticas_router)
 app.include_router(agente_router)
 app.include_router(seguimiento_router)

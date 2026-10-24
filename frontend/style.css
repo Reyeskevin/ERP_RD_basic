@@ -189,3 +189,18 @@ th {
     gap: 6px;
     margin-bottom: 6px;
 }
+
+.fila-descuento{
+    display:flex;
+    gap:6px;
+}
+
+.fila-descuento input{
+    flex:1;
+}
+
+#observacionesRemision{
+    width:100%;
+    box-sizing:border-box;
+    font-family:inherit;
+}

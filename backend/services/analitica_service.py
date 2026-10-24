@@ -262,7 +262,10 @@ def ultimos_pedidos(db, limite=10):
             "cliente_id": cliente.id if cliente else None,
             "cliente": cliente.nombre if cliente else "Sin cliente",
             "total": pedido.total,
-            "estado": pedido.estado
+            "estado": pedido.estado,
+            "descuento": pedido.descuento or 0,
+            "observaciones": pedido.observaciones or "",
+            "numero_remision": pedido.numero_remision
 })
 
     return resultado

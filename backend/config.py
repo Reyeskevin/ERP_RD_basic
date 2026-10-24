@@ -18,8 +18,13 @@ IA_HABILITADA = os.environ.get("IA_HABILITADA", "0").strip().lower() in (
     "1", "true", "si", "sí", "on"
 )
 
-FACTURAS_DIR = BASE_DIR / "facturas"
 REMISIONES_DIR = BASE_DIR / "remisiones"
+
+# Primer numero del consecutivo de remisiones.
+REMISION_NUMERO_INICIAL = 458
+
+REMISION_DIAS_CREDITO = 30
+
 REPORTES_DIR = BASE_DIR / "reportes"
 LOGO_PATH = BASE_DIR / "assets" / "logo_rd_basic.png"
 

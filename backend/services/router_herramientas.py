@@ -39,7 +39,6 @@ from services.precio_service import precio_para_zona
 from services.seguimiento_service import seguimientos_pendientes
 from services.planificador_service import plan_del_dia
 from services.ollama_service import preguntar_ia
-from services.factura_service import generar_factura_desde_pedido
 from services.remision_service import generar_remision_desde_pedido
 
 
@@ -114,12 +113,10 @@ def _handle_general(db, texto, pregunta):
 
             pedido_id = pedido.id
 
+        # Ya no se emiten facturas con IVA: todo pedido se documenta
+        # con remision.
         if pedido_id is not None:
-
-            if "remision" in texto or "remisión" in texto:
-                return generar_remision_desde_pedido(db, pedido_id)
-
-            return generar_factura_desde_pedido(db, pedido_id)
+            return generar_remision_desde_pedido(db, pedido_id)
 
     if "seguimientos" in texto or "clientes por llamar" in texto:
         return seguimientos_pendientes(db)

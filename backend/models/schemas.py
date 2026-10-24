@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import BaseModel
 
 class ProductoCreate(BaseModel):
@@ -34,6 +36,7 @@ class ClienteCreate(BaseModel):
     nombre: str
     telefono: str
     direccion: str
+    ciudad: str = ""
     zona: str = "ciudad"
 
 
@@ -42,6 +45,7 @@ class ClienteResponse(BaseModel):
     nombre: str
     telefono: str
     direccion: str
+    ciudad: Optional[str] = ""
     zona: str
 
     class Config:
