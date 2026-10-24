@@ -23,6 +23,12 @@ CATEGORIAS = [
     ("Sudadera", 10000, 10999),
 ]
 
+# Categorias cuyo codigo empieza por un prefijo de letras
+# (ej. "SU1001-M" Sudadera lotto, "SU2001-M" Sudadera Perchado).
+CATEGORIAS_POR_PREFIJO = {
+    "SU": "Sudadera",
+}
+
 CATEGORIA_OTROS = "Otros"
 
 ENCABEZADOS = [
@@ -40,6 +46,14 @@ ENCABEZADOS = [
 def _categoria_de(codigo):
 
     codigo = (codigo or "").strip()
+
+    prefijo = re.match(r"^([A-Za-z]+)", codigo)
+
+    if prefijo:
+        return CATEGORIAS_POR_PREFIJO.get(
+            prefijo.group(1).upper(),
+            CATEGORIA_OTROS
+        )
 
     match = re.match(r"^(\d+)", codigo)
 
