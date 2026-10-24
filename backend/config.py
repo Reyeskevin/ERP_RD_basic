@@ -21,7 +21,7 @@ IA_HABILITADA = os.environ.get("IA_HABILITADA", "0").strip().lower() in (
 REMISIONES_DIR = BASE_DIR / "remisiones"
 
 # Primer numero del consecutivo de remisiones.
-REMISION_NUMERO_INICIAL = 458
+REMISION_NUMERO_INICIAL = 459
 
 REMISION_DIAS_CREDITO = 30
 
