@@ -11,7 +11,11 @@ from models.schemas import (
 from services.pedido_service import (
     crear_pedido,
     crear_pedido_multiple,
-    anular_pedido
+    anular_pedido,
+    listar_pedidos_pendientes,
+    obtener_pedido,
+    modificar_pedido,
+    eliminar_pedido
 )
 
 router = APIRouter()
@@ -23,6 +27,32 @@ def nuevo_pedido(
     db: Session = Depends(get_db)
 ):
     return crear_pedido(db, pedido)
+
+@router.get("/pedidos/pendientes")
+def pedidos_pendientes(db: Session = Depends(get_db)):
+    return listar_pedidos_pendientes(db)
+
+@router.get("/pedidos/{pedido_id}")
+def ver_pedido(
+    pedido_id: int,
+    db: Session = Depends(get_db)
+):
+    return obtener_pedido(db, pedido_id)
+
+@router.put("/pedidos/{pedido_id}")
+def editar_pedido(
+    pedido_id: int,
+    pedido: PedidoMultiCreate,
+    db: Session = Depends(get_db)
+):
+    return modificar_pedido(db, pedido_id, pedido)
+
+@router.delete("/pedidos/{pedido_id}")
+def borrar_pedido(
+    pedido_id: int,
+    db: Session = Depends(get_db)
+):
+    return eliminar_pedido(db, pedido_id)
 
 @router.post("/pedidos-multiples")
 def nuevo_pedido_multiple(

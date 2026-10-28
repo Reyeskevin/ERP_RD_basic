@@ -204,3 +204,34 @@ th {
     box-sizing:border-box;
     font-family:inherit;
 }
+
+/* Modal del pedido: ancho para leer el nombre completo del producto */
+
+.modal-ancho{
+    width:min(960px, 94vw);
+    margin:40px auto;
+    max-height:85vh;
+    box-sizing:border-box;
+}
+
+.modal-ancho #clientePedido{
+    width:100%;
+    max-width:420px;
+}
+
+.modal-ancho .producto-linea{
+    flex:1;
+    min-width:0;
+}
+
+.modal-ancho .cantidad-linea{
+    width:110px;
+}
+
+.boton-peligro{
+    background:#c62828;
+}
+
+.boton-peligro:hover{
+    background:#8e1c1c;
+}

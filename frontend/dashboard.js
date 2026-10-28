@@ -149,10 +149,11 @@ async function cargarAlertas(){
 }
 let pedidosPorId = {};
 
+// Pedidos aun sin remision: se remisionan, modifican o eliminan.
 async function cargarPedidosRecientes(){
 
     const pedidos = await fetch(
-        `${API}/analytics/ultimos-pedidos`
+        `${API}/pedidos/pendientes`
     ).then(r => r.json());
 
     const contenedor =
@@ -163,13 +164,14 @@ async function cargarPedidosRecientes(){
     pedidosPorId = {};
     pedidos.forEach(p => { pedidosPorId[p.pedido] = p; });
 
-    contenedor.innerHTML = pedidos.map(p => {
+    if(pedidos.length === 0){
+        contenedor.innerHTML = "<em>No hay pedidos pendientes por remisionar.</em>";
+        return;
+    }
 
-        const anulado = p.estado === "ANULADO";
-
-        return `
+    contenedor.innerHTML = pedidos.map(p => `
         <div>
-            <strong>Pedido #${p.pedido}</strong>
+            <strong>Pedido #${p.pedido}</strong> · ${p.fecha}
 
             <br>
 
@@ -177,54 +179,59 @@ async function cargarPedidosRecientes(){
 
             <br>
 
-            Estado:
-            <span
-            style="
-            font-weight:bold;
-            color:${colorEstado(p.estado)};
-            ">
-            ${p.estado}
-            </span>
-                        <br>
-
             Total:
             $${p.total.toLocaleString()}
 
             <br><br>
 
-            ${anulado ? "" : `
             <button onclick="abrirModalRemision(${p.pedido})">
-                ${p.numero_remision ? `Remisión ${p.numero_remision}` : "Remisión"}
+                Remisionar
             </button>
-            <button onclick="entregarPedido(${p.pedido})">
-                Entregar
+            <button onclick="abrirModalEditarPedido(${p.pedido})">
+                Modificar
             </button>
-
-            <button onclick="pagarPedido(${p.pedido})">
-                Pagar
+            <button onclick="eliminarPedido(${p.pedido})" class="boton-peligro">
+                Eliminar
             </button>
-           <button onclick="
-            abonarPedido(
-                ${p.pedido},
-                ${p.cliente_id},
-                '${p.cliente}'
-            )
-            ">
-                Abonar
-            </button>
-            <button onclick="anularPedido(${p.pedido})" style="color:red;">
-                Anular
-            </button>
-            `}
             <hr>
         </div>
-        `;
-    }).join("");
+    `).join("");
 }
 
-async function anularPedido(idPedido){
+async function eliminarPedido(idPedido){
 
-    if(!confirm(`¿Anular el pedido #${idPedido}? Se repondrá el stock y dejará de contar en cartera y ventas.`)){
+    if(!confirm(`¿Eliminar el pedido #${idPedido}? Se borrará por completo y se repondrá el stock.`)){
+        return;
+    }
+
+    try{
+
+        const data = await fetch(
+            `${API}/pedidos/${idPedido}`,
+            {method: "DELETE"}
+        ).then(r => r.json());
+
+        if(data.error){
+            alert(data.error);
+            return;
+        }
+
+        cargarPedidosRecientes();
+        cargarProductos();
+        cargarMovimientos();
+        cargarClientes();
+        cargarKPIs();
+
+    }catch(error){
+
+        console.error(error);
+        alert("Error eliminando el pedido");
+    }
+}
+
+async function anularRemision(numero, idPedido){
+
+    if(!confirm(`¿Anular la remisión ${numero} (pedido #${idPedido})? Se repondrá el stock y dejará de contar en cartera y ventas. Esta acción no se puede deshacer.`)){
         return;
     }
 
@@ -244,7 +251,7 @@ async function anularPedido(idPedido){
             return;
         }
 
-        cargarPedidosRecientes();
+        cargarRemisiones();
         cargarProductos();
         cargarMovimientos();
         cargarClientes();
@@ -253,7 +260,7 @@ async function anularPedido(idPedido){
     }catch(error){
 
         console.error(error);
-        alert("Error anulando el pedido");
+        alert("Error anulando la remisión");
     }
 }
 
@@ -374,16 +381,26 @@ async function cargarRemisiones(){
 
     contenedor.innerHTML = remisiones.map(r => {
 
+        const activa = r.estado !== "ANULADO" && r.estado !== "PAGADO";
+        const cliente = r.cliente.replace(/'/g, "\\'");
+
         return `
             <div>
 
                 <strong>Remisión ${r.numero}</strong>
                 — Pedido #${r.pedido_id}
+                · <span style="font-weight:bold; color:${colorEstado(r.estado)};">${r.estado === "ANULADO" ? "ANULADA" : r.estado}</span>
 
                 <br>
 
                 ${r.cliente} · ${r.fecha}
                 · $${r.total.toLocaleString()}
+
+                ${activa ? `
+                <br>
+                Saldo: <span style="color:red;">$${r.saldo.toLocaleString()}</span>
+                ${r.abonado ? `(abonado $${r.abonado.toLocaleString()})` : ""}
+                ` : ""}
 
                 <br>
 
@@ -395,6 +412,21 @@ async function cargarRemisiones(){
                 >
                     Ver PDF
                 </button>
+
+                ${activa ? `
+                <button onclick="abonarPedido(${r.pedido_id}, ${r.cliente_id}, '${cliente}')">
+                    Abonar
+                </button>
+                <button onclick="pagarPedido(${r.pedido_id}, ${r.numero}, ${r.saldo})">
+                    Pago completo
+                </button>
+                ` : ""}
+
+                ${r.estado !== "ANULADO" ? `
+                <button onclick="anularRemision(${r.numero}, ${r.pedido_id})" class="boton-peligro">
+                    Anular
+                </button>
+                ` : ""}
 
                 <hr>
 
@@ -426,26 +458,11 @@ async function exportarExcel(){
     }
 }
 
-async function entregarPedido(idPedido){
+async function pagarPedido(idPedido, numero, saldo){
 
-    try{
-
-        await fetch(
-            `${API}/pedidos/${idPedido}/entregar`,
-            {
-                method:"PUT"
-            }
-        );
-
-        cargarPedidosRecientes();
-
-    }catch(error){
-
-        console.error(error);
+    if(!confirm(`¿Marcar la remisión ${numero} como pagada por completo? Saldo pendiente: $${saldo.toLocaleString()}.`)){
+        return;
     }
-}
-
-async function pagarPedido(idPedido){
 
     try{
 
@@ -456,7 +473,8 @@ async function pagarPedido(idPedido){
             }
         );
 
-        cargarPedidosRecientes();
+        cargarRemisiones();
+        cargarClientes();
         cargarKPIs();
 
     }catch(error){
@@ -860,9 +878,50 @@ async function registrarMovimiento(){
     cargarAlertas();
 }
 
+// null = pedido nuevo; con un id, el modal modifica ese pedido.
+let pedidoEditandoId = null;
+
 function abrirModalPedido(){
 
+    pedidoEditandoId = null;
+
+    document.getElementById("tituloModalPedido").innerText = "Nuevo Pedido";
+    document.getElementById("botonGuardarPedido").innerText = "Crear Pedido";
+
     document.getElementById("lineasPedido").innerHTML = "";
+
+    agregarLineaPedido();
+
+    document.getElementById("modalPedido").style.display = "block";
+}
+
+async function abrirModalEditarPedido(idPedido){
+
+    const pedido = await fetch(
+        `${API}/pedidos/${idPedido}`
+    ).then(r => r.json());
+
+    if(pedido.error){
+        alert(pedido.error);
+        return;
+    }
+
+    pedidoEditandoId = idPedido;
+
+    document.getElementById("tituloModalPedido").innerText =
+        `Modificar Pedido #${idPedido}`;
+    document.getElementById("botonGuardarPedido").innerText = "Guardar Cambios";
+
+    document.getElementById("clientePedido").value = pedido.cliente_id;
+
+    document.getElementById("lineasPedido").innerHTML = "";
+
+    pedido.productos.forEach(linea => {
+        agregarLineaPedido(
+            `${linea.codigo} — ${linea.nombre}`,
+            linea.cantidad
+        );
+    });
 
     agregarLineaPedido();
 
@@ -874,7 +933,7 @@ function cerrarModalPedido(){
     document.getElementById("modalPedido").style.display = "none";
 }
 
-function agregarLineaPedido(){
+function agregarLineaPedido(producto = "", cantidad = ""){
 
     const fila = document.createElement("div");
 
@@ -885,6 +944,10 @@ function agregarLineaPedido(){
         <input type="number" class="cantidad-linea" placeholder="Cantidad" min="1">
         <button type="button" onclick="this.parentElement.remove()">Quitar</button>
     `;
+
+    // Se asigna por propiedad para no tener que escapar comillas del nombre
+    fila.querySelector(".producto-linea").value = producto;
+    fila.querySelector(".cantidad-linea").value = cantidad;
 
     document.getElementById("lineasPedido").appendChild(fila);
 }
@@ -937,6 +1000,34 @@ async function guardarPedido(){
 
     if(productos.length === 0){
         alert("Agrega al menos un producto con cantidad válida");
+        return;
+    }
+
+    if(pedidoEditandoId){
+
+        const data = await fetch(
+            `${API}/pedidos/${pedidoEditandoId}`,
+            {
+                method: "PUT",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({cliente_id, productos})
+            }
+        ).then(r => r.json());
+
+        if(data.error){
+            alert(data.error);
+            return;
+        }
+
+        alert(`${data.mensaje} — total $${data.total.toLocaleString()}`);
+
+        cerrarModalPedido();
+
+        cargarPedidosRecientes();
+        cargarClientes();
+        cargarKPIs();
+        cargarProductos();
+        cargarMovimientos();
         return;
     }
 
@@ -1129,6 +1220,8 @@ async function guardarAbono(){
 
         cerrarModalAbono();
 
+        cargarRemisiones();
+        cargarClientes();
         cargarKPIs();
 
     }catch(error){

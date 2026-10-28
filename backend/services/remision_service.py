@@ -214,13 +214,30 @@ def listar_remisiones(db):
         .all()
     )
 
+    abonado_por_pedido = dict(
+        db.query(Abono.pedido_id, func.sum(Abono.valor))
+        .group_by(Abono.pedido_id)
+        .all()
+    )
+
+    def saldo(pedido):
+        if pedido.estado in ("PAGADO", "ANULADO"):
+            return 0
+        return max(
+            (pedido.total or 0) - (abonado_por_pedido.get(pedido.id) or 0), 0
+        )
+
     return [
         {
             "numero": pedido.numero_remision,
             "pedido_id": pedido.id,
+            "cliente_id": pedido.cliente_id,
             "cliente": cliente.nombre if cliente else "",
             "fecha": pedido.fecha_remision,
             "total": pedido.total,
+            "estado": pedido.estado,
+            "abonado": abonado_por_pedido.get(pedido.id) or 0,
+            "saldo": saldo(pedido),
             "nombre_archivo": nombre_archivo_remision(pedido.numero_remision),
         }
         for pedido, cliente in filas

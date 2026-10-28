@@ -67,7 +67,7 @@
         </div>
 
         <div class="card">
-            <h2>Pedidos Recientes</h2>
+            <h2>Pedidos Pendientes</h2>
             <div id="pedidosRecientes" class="scroll-box"></div>
         </div>
 
@@ -78,7 +78,7 @@
 
         <h2 class="section-header">Clientes</h2>
 
-        <div class="card">
+        <div class="card card-wide">
             <h2>Clientes</h2>
 
             <input id="nombreCliente" placeholder="Nombre">
@@ -113,6 +113,8 @@
             </div>
         </div>
 
+        <h2 class="section-header">Inventario</h2>
+
         <div class="card">
             <h2>Consulta de Inventario</h2>
             <p>Verifica la cantidad disponible de un producto.</p>
@@ -121,8 +123,6 @@
 
             <div id="resultadoConsultaInventario"></div>
         </div>
-
-        <h2 class="section-header">Inventario</h2>
 
         <div class="card">
             <h2>Productos</h2>
@@ -321,8 +321,8 @@
     </div>
 
     <div id="modalPedido" class="modal">
-        <div class="modal-content">
-            <h2>Nuevo Pedido</h2>
+        <div class="modal-content modal-ancho">
+            <h2 id="tituloModalPedido">Nuevo Pedido</h2>
 
             <select id="clientePedido"></select>
 
@@ -332,7 +332,7 @@
 
             <br><br>
 
-            <button onclick="guardarPedido()">Crear Pedido</button>
+            <button id="botonGuardarPedido" onclick="guardarPedido()">Crear Pedido</button>
             <button onclick="cerrarModalPedido()">Cancelar</button>
         </div>
     </div>
