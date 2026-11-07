@@ -13,11 +13,12 @@ from services.lookup_chat_service import (
     buscar_productos,
     buscar_producto_individual
 )
-from services.producto_matcher import extraer_items
+from services.producto_matcher import extraer_items, buscar_para_inventario
 from services.memoria_service import ultimo_pedido_real
 from services.inventario_chat_service import (
     consultar_stock,
     consultar_precio,
+    resumen_stock,
     productos_agotados
 )
 from services.analitica_service import (
@@ -90,14 +91,20 @@ def _handle_general(db, texto, pregunta):
         or "cuantos quedan" in texto
     ):
 
-        producto = buscar_producto_individual(db, texto)
+        productos = buscar_para_inventario(db, texto)
 
-        if not producto:
+        if not productos:
             return {"error": "Producto no encontrado"}
 
-        return consultar_stock(db, producto)
+        return _respuesta_stock(db, productos)
 
     if "inventario" in texto:
+
+        productos = buscar_para_inventario(db, texto)
+
+        if productos:
+            return _respuesta_stock(db, productos)
+
         return resumen_inventario(db)
 
     if "factura" in texto or "remision" in texto or "remisión" in texto:
@@ -180,6 +187,14 @@ def _handle_general(db, texto, pregunta):
         return analizar_negocio(db)
 
     return preguntar_ia(pregunta)
+
+
+def _respuesta_stock(db, productos):
+
+    if len(productos) == 1:
+        return consultar_stock(db, productos[0])
+
+    return resumen_stock(productos)
 
 
 def _extraer_pedido_id(texto):

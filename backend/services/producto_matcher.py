@@ -123,21 +123,81 @@ def _codigo_compacto(codigo):
     return re.sub(r"[\s-]+", "", (codigo or "").lower())
 
 
+def _base_codigo(codigo):
+    # "SU1001-XL" -> "su1001": la referencia sin la talla.
+    return (codigo or "").split("-", 1)[0].strip().lower()
+
+
+def _talla_codigo(codigo):
+    partes = (codigo or "").split("-", 1)
+    return partes[1].strip().upper() if len(partes) > 1 else ""
+
+
+def _candidatos_codigo(texto_normalizado):
+    """Palabras del texto que podrian ser un codigo: deben contener un
+    digito. Tambien se prueba la palabra unida a la siguiente, para que
+    "su1001 xl" se lea igual que "su1001-xl"."""
+
+    palabras = [
+        p.strip(".,;:!?()\"'")
+        for p in texto_normalizado.split()
+    ]
+    palabras = [p for p in palabras if p]
+
+    candidatos = []
+
+    for indice, palabra in enumerate(palabras):
+
+        if not re.search(r"\d", palabra):
+            continue
+
+        if indice + 1 < len(palabras):
+            candidatos.append(
+                _codigo_compacto(palabra + palabras[indice + 1])
+            )
+
+        candidatos.append(_codigo_compacto(palabra))
+
+    return candidatos
+
+
 def buscar_por_codigo(productos, texto_normalizado):
+    """Codigo exacto escrito como palabra completa. Antes se buscaba como
+    subcadena, y "su1001" terminaba emparejando con el producto de
+    codigo "1001"."""
 
-    compacto = re.sub(r"[\s-]+", "", texto_normalizado)
+    candidatos = _candidatos_codigo(texto_normalizado)
 
-    if not compacto:
+    if not candidatos:
         return None
 
-    for producto in productos:
+    por_codigo = {
+        _codigo_compacto(p.codigo): p
+        for p in productos
+        if p.codigo
+    }
 
-        codigo_compacto = _codigo_compacto(producto.codigo)
-
-        if codigo_compacto and codigo_compacto in compacto:
-            return producto
+    for candidato in candidatos:
+        if candidato in por_codigo:
+            return por_codigo[candidato]
 
     return None
+
+
+def buscar_grupo_por_codigo(productos, texto_normalizado):
+    """Todas las tallas de una referencia escrita sin talla ("su1001")."""
+
+    for candidato in _candidatos_codigo(texto_normalizado):
+
+        grupo = [
+            p for p in productos
+            if p.codigo and _base_codigo(p.codigo) == candidato
+        ]
+
+        if grupo:
+            return grupo
+
+    return []
 
 
 def _interseccion_compatible(tokens_producto, tokens_texto, universo):
@@ -217,6 +277,60 @@ def mejor_producto(productos, texto, umbral=UMBRAL_COINCIDENCIA):
         return mejor, mejor_score
 
     return None, 0.0
+
+
+def _es_talla(token):
+    return token in TALLAS_TEXTO or token.isdigit()
+
+
+def buscar_para_inventario(db, texto):
+    """Productos a mostrar en una consulta de stock/inventario.
+
+    A diferencia de buscar_producto_individual, devuelve todas las
+    tallas cuando el texto no pide una talla concreta, y si solo nombra
+    una categoria ("sudaderas negras") devuelve toda esa categoria."""
+
+    productos = db.query(Producto).all()
+
+    texto_normalizado = normalizar(texto)
+
+    exacto = buscar_por_codigo(productos, texto_normalizado)
+
+    if exacto:
+        return [exacto]
+
+    grupo = buscar_grupo_por_codigo(productos, texto_normalizado)
+
+    if grupo:
+        return grupo
+
+    tokens_texto = set(tokenizar(texto_normalizado))
+    texto_tiene_talla = any(_es_talla(t) for t in tokens_texto)
+
+    coincidencias = []
+
+    for producto in productos:
+
+        tokens_producto = tokenizar(normalizar(producto.nombre))
+
+        if not texto_tiene_talla:
+            tokens_producto = [t for t in tokens_producto if not _es_talla(t)]
+
+        if _puntuar(tokens_producto, tokens_texto) >= UMBRAL_COINCIDENCIA:
+            coincidencias.append(producto)
+
+    if coincidencias:
+        return coincidencias
+
+    if not tokens_texto & PALABRAS_CATEGORIA:
+        return []
+
+    # Solo se nombro la categoria (y quiza color/talla/cuello): se
+    # devuelve todo lo compatible con esos filtros.
+    return [
+        producto for producto in productos
+        if _puntuar(tokenizar(normalizar(producto.nombre)), tokens_texto) > 0
+    ]
 
 
 def buscar_producto_individual(db, texto):
