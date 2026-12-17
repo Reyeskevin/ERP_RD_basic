@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from database.database import engine, Base, asegurar_columnas
 from fastapi.staticfiles import StaticFiles
 
+from security.acceso import restringir_acceso
+
 from config import REMISIONES_DIR, REPORTES_DIR
 
 import models.producto
@@ -30,14 +32,24 @@ from routes.telegram import router as telegram_router
 import models.seguimiento
 
 
-app = FastAPI()
+app = FastAPI(
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 
+# El panel se abre en este mismo equipo (archivo local o localhost);
+# ningun otro sitio web puede llamar a la API desde el navegador.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["null"],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Solo el webhook de Telegram es accesible desde fuera del equipo.
+app.middleware("http")(restringir_acceso)
 
 REMISIONES_DIR.mkdir(parents=True, exist_ok=True)
 

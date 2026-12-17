@@ -1,0 +1,9 @@
+# Solo deja pasar el webhook de Telegram; todo lo demas se rechaza en ngrok
+# antes de llegar a este equipo.
+on_http_request:
+  - expressions:
+      - "!(req.method == 'POST' && req.url.path == '/telegram/webhook')"
+    actions:
+      - type: deny
+        config:
+          status_code: 404
