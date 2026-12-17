@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Request, BackgroundTasks
+import hmac
+
+from fastapi import APIRouter, Request, BackgroundTasks, HTTPException
 
 from database.database import SessionLocal
 from models.chat import Chat
-from config import TELEGRAM_CHAT_IDS_PERMITIDOS
+from config import TELEGRAM_CHAT_IDS_PERMITIDOS, TELEGRAM_WEBHOOK_SECRET
 from services.agente_service import preguntar_agente
 from services.telegram_service import enviar_mensaje, formatear_respuesta
 
@@ -15,10 +17,8 @@ _updates_procesados = set()
 
 def _procesar_mensaje(chat_id, texto):
 
-    if (
-        TELEGRAM_CHAT_IDS_PERMITIDOS
-        and str(chat_id) not in TELEGRAM_CHAT_IDS_PERMITIDOS
-    ):
+    # Sin lista configurada no se atiende a nadie.
+    if str(chat_id) not in TELEGRAM_CHAT_IDS_PERMITIDOS:
         enviar_mensaje(chat_id, "No autorizado.")
         return
 
@@ -47,6 +47,13 @@ async def telegram_webhook(
     request: Request,
     background_tasks: BackgroundTasks
 ):
+
+    # Sin secreto configurado el webhook queda cerrado.
+    secreto = request.headers.get("x-telegram-bot-api-secret-token", "")
+    if not TELEGRAM_WEBHOOK_SECRET or not hmac.compare_digest(
+        secreto, TELEGRAM_WEBHOOK_SECRET
+    ):
+        raise HTTPException(status_code=403, detail="No autorizado")
 
     update = await request.json()
 

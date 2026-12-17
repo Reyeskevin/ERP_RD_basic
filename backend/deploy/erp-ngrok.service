@@ -4,7 +4,7 @@ After=network-online.target erp-backend.service
 Requires=erp-backend.service
 
 [Service]
-ExecStart=%h/.local/bin/ngrok http --domain=prone-commuting-activist.ngrok-free.dev 8000
+ExecStart=%h/.local/bin/ngrok http --domain=prone-commuting-activist.ngrok-free.dev --traffic-policy-file=%h/Agente-Comercial/backend/deploy/ngrok-policy.yml 8000
 Restart=always
 RestartSec=5
 

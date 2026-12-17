@@ -30,6 +30,10 @@ LOGO_PATH = BASE_DIR / "assets" / "logo_rd_basic.png"
 
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 
+# Token que Telegram envia en la cabecera X-Telegram-Bot-Api-Secret-Token
+# (se registra con deploy/registrar_webhook.py).
+TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+
 TELEGRAM_CHAT_IDS_PERMITIDOS = [
     chat_id.strip()
     for chat_id in os.environ.get("TELEGRAM_CHAT_IDS_PERMITIDOS", "").split(",")
